@@ -1,5 +1,11 @@
 # ledgercheck
 
+**Problem.** Duplicate payments, entries posted on a weekend or holiday, entries with no approver and invoices split to stay under a limit hide among thousands of ordinary rows in a ledger export. A reviewer needs a short list to look at first, and needs to know how often each rule is wrong.
+
+**What was measured.** Nine rules were scored against anomalies that synthbiz plants and labels: size large, 12 months, planted rate 0.1, 30 report seeds (101-130). The data also has legitimate background rows, and a flag on one of them counts as a false alarm (see [Numbers](#numbers)). The blocked duplicate search was timed against an all-pairs fuzzy search and an exact key match ([docs/benchmark.md](docs/benchmark.md)).
+
+**Result.** On synthetic data, at the run defaults, seven of nine rules have recall 1.0000, rare_poster has 0.9295 and duplicate_fuzzy has 0.8547. Precision goes from 0.3562 (no_approver) to 1.0000 (duplicate_exact). Optional settings raise precision at a small cost in recall or none: round_amount goes from 0.4196 to 0.9625 (recall 1.0000 to 0.9872) and duplicate_fuzzy from 0.5134 to 1.0000 (recall stays 0.8547). On 12 months of payments the blocked search made 167 pair compares instead of 961,191 and had the same near duplicate recall as all-pairs, 0.868. Exact key matching found none of them.
+
 ledgercheck checks CSV exports of journal entries, AP invoices and AP payments for patterns worth a second look. It uses only the Python standard library and runs on your own machine. It writes a list of items to check, with a plain reason for each one. It also scores nine rules against synthbiz data, where the anomalies are labeled, so each scored rule has a measured precision and recall next to it. Every flag is an item to check, not a finding of fraud or error. The output is an analysis.
 
 Status: version 0.1.0. Changes are listed in CHANGELOG.md.

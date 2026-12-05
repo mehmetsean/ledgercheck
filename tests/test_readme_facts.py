@@ -189,3 +189,12 @@ def test_no_stale_typo_sentence_in_shipped_text() -> None:
     for path in (ROOT / "examples/ledgercheck-seed42-12m").glob("analysis.*"):
         assert stale not in path.read_text("utf-8"), path.name
     assert stale not in README
+
+
+def test_opening_numbers_appear_later_in_the_readme() -> None:
+    head, rest = README.split("ledgercheck checks CSV exports", 1)
+    result = head.split("**Result.**", 1)[1]
+    numbers = re.findall(r"\d[\d,]*\.\d+|\d{1,3}(?:,\d{3})+", result)
+    assert len(numbers) >= 10
+    for number in numbers:
+        assert number in rest, number
