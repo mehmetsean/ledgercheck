@@ -223,7 +223,7 @@ def test_opening_benchmark_matches_docs() -> None:
     assert blocked["near R"] == full["near R"]
     result = opening_result()
     compares = f"{blocked['pair compares']} pair compares instead of "
-    assert compares + full["pair compares"] in result
+    assert compares + full["pair compares"] + " for an all-pairs search" in result
     assert f"near duplicate recall, {blocked['near R']}." in result
     assert "seed 42, 1,387 payments" in README.split("**Result.**", 1)[0]
 
