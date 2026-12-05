@@ -189,3 +189,55 @@ def test_no_stale_typo_sentence_in_shipped_text() -> None:
     for path in (ROOT / "examples/ledgercheck-seed42-12m").glob("analysis.*"):
         assert stale not in path.read_text("utf-8"), path.name
     assert stale not in README
+
+
+def opening_result() -> str:
+    head = README.split("ledgercheck checks CSV exports", 1)[0]
+    return head.split("**Result.**", 1)[1]
+
+
+def test_opening_rates_match_measured_json() -> None:
+    import json
+
+    data = json.loads((ROOT / "src/ledgercheck/measured.json").read_text("utf-8"))
+    rules = data["rules"]
+    result = opening_result()
+    perfect = [k for k, r in rules.items() if r["recall"] == 1.0]
+    assert len(rules) == 9
+    assert len(perfect) == 7
+    assert "seven of nine rules have recall 1.0000" in result
+    low = min(rules, key=lambda k: rules[k]["precision"])
+    high = max(rules, key=lambda k: rules[k]["precision"])
+    low_p = rules[low]["precision"]
+    high_p = rules[high]["precision"]
+    assert f"from {low_p:.4f} for {low} to {high_p:.4f} for {high}" in result
+    fuzzy = rules["duplicate_fuzzy"]["precision"]
+    assert f"duplicate_fuzzy precision rises from {fuzzy:.4f} to 1.0000" in result
+
+
+def test_opening_benchmark_matches_docs() -> None:
+    section = benchmark_sections()[0]
+    assert section.title == "large, 12 months, 1,387 payments"
+    blocked = section.rows["blocked fuzzy"]
+    full = section.rows["all-pairs fuzzy"]
+    assert blocked["near R"] == full["near R"]
+    result = opening_result()
+    compares = f"{blocked['pair compares']} pair compares instead of "
+    assert compares + full["pair compares"] + " for an all-pairs search" in result
+    assert f"near duplicate recall, {blocked['near R']}." in result
+    assert "seed 42, 1,387 payments" in README.split("**Result.**", 1)[0]
+
+
+def test_opening_sequence_step_rerun() -> None:
+    import measure_sequence
+
+    from ledgercheck import evaluate as ev
+
+    seeds = list(range(101, 131))
+    params = ev.EvalParams(size="large", months=12, rate=0.1)
+    flags, tp, fp, misses = measure_sequence.measure(seeds, 2, params)
+    p, r = ev.precision(tp, fp), ev.recall(tp, misses)
+    assert p is not None and r is not None
+    note = f"At 2 it has {flags:,} flags, precision {p:.4f} and recall {r:.4f}"
+    assert note in README
+    assert f"to {p:.4f} on this data" in opening_result()

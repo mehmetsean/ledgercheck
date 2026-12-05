@@ -1,5 +1,11 @@
 # ledgercheck
 
+**Problem.** Duplicate payments, entries with no approver and invoices split under a limit can hide among ordinary rows in a ledger export. A reviewer needs a short list to check first and needs to know how often each rule is wrong.
+
+**What was measured.** Nine rules were scored against anomalies that synthbiz plants and labels in synthetic data (size large, 12 months, planted rate 0.1, report seeds 101-130). A flag on a legitimate background row counts as a false alarm. The blocked duplicate search was timed on one synthetic dataset (seed 42, 1,387 payments).
+
+**Result.** At the run defaults, seven of nine rules have recall 1.0000, and precision ranges from 0.3562 for no_approver to 1.0000 for duplicate_exact. With sequence_max_step 2, duplicate_fuzzy precision rises from 0.5134 to 1.0000 on this data, a value picked on the report seeds (see [How to read the numbers](#how-to-read-the-numbers)). The blocked search made 167 pair compares instead of 961,191 for an all-pairs search, with the same near duplicate recall, 0.868. Details are in [Numbers](#numbers).
+
 ledgercheck checks CSV exports of journal entries, AP invoices and AP payments for patterns worth a second look. It uses only the Python standard library and runs on your own machine. It writes a list of items to check, with a plain reason for each one. It also scores nine rules against synthbiz data, where the anomalies are labeled, so each scored rule has a measured precision and recall next to it. Every flag is an item to check, not a finding of fraud or error. The output is an analysis.
 
 Status: version 0.1.0. Changes are listed in CHANGELOG.md.
@@ -122,7 +128,7 @@ The first form scores one labeled folder. The second generates each seed in memo
 - "Caught by any scored rule" (shown in the evaluation report) counts a labeled unit as caught when a flag from any of the nine scored rules lands on it. entry_number_gap and benford_first_digit are not scored.
 - Label types that no rule scores are never an error. A folder score lists them with their counts.
 
-A clean ledger is no longer empty. To see what the rules flag when nothing is planted (synthbiz with seed 42, size small, 12 months, rate 0 and the other defaults), run these two commands, then open /tmp/clean_ledger_out/analysis.md and read the "Items to check per rule" table.
+A clean ledger still has items to check. To see what the rules flag when nothing is planted (synthbiz with seed 42, size small, 12 months, rate 0 and the other defaults), run these two commands, then open /tmp/clean_ledger_out/analysis.md and read the "Items to check per rule" table.
 
 ```
 synthbiz generate --anomaly-rate 0 --out /tmp/clean_ledger
@@ -221,12 +227,12 @@ examples/ holds synthbiz seed 42, size small, 12 months, and the analysis of it.
 
 ## Benchmark summary
 
-After `pip install -e ".[eval]"`, `python benchmarks/bench.py` times exact-key matching, all-pairs fuzzy matching and the blocked fuzzy search on synthetic data (synthbiz, seed 42, size large). The benchmark tables in the numbers block show the compare counts, times and near duplicate precision and recall for 12 and 36 months. Blocked fuzzy compares far fewer pairs than all-pairs and finds the same planted near and typo duplicates on this data, at the run defaults. Exact-key matching finds none of them. Both fuzzy methods have a low precision here, partly because of legitimate weekly freight invoices with invoice numbers one apart, which synthbiz does not label. All-pairs also matches pairs with a different amount or outside the date window. This is synthetic data, not real books. The full tables and the machine details are in docs/benchmark.md. Times are from one machine and will differ on yours. Add `--quick` for a small 3 month run with one repeat.
+After `pip install -e ".[eval]"`, `python benchmarks/bench.py` times exact-key matching, all-pairs fuzzy matching and the blocked fuzzy search on synthetic data (synthbiz, seed 42, size large). The benchmark tables in the numbers block show the compare counts, times and near duplicate precision and recall for 12 and 36 months. Blocked fuzzy compares far fewer pairs than all-pairs and finds the same planted near and typo duplicates on this data, at the run defaults. Exact-key matching finds none of them. Both fuzzy methods have a low precision here, partly because of legitimate weekly freight invoices with invoice numbers one apart, which synthbiz does not label. All-pairs also matches pairs with a different amount or outside the date window. This is synthetic data, not real books. The full tables and the machine details are in docs/benchmark.md. Times are from one machine and may differ on yours. Add `--quick` for a small 3 month run with one repeat.
 
 ## Limits
 
 - The skip list (`rare_skip_users`) matches user ids exactly, with the same case and no whitespace around them. Each id is 1 to 200 characters and the list holds at most 10,000. The tuning step does not use it.
-- Measurements on synthetic data do not predict results on real books. Rates on real books will differ.
+- Measurements on synthetic data do not predict results on real books. Rates on real books may differ.
 - Blocked fuzzy duplicate search compares only payments with the same amount, so a near duplicate whose amount was changed is never found. On the 36 month benchmark all-pairs fuzzy found 91 different-amount pairs, and none of them was planted. synthbiz plants near and typo duplicates with the amount of the original payment (`_near_duplicate` and `_typo_duplicate` in src/synthbiz/anomalies.py), and tests/test_evaluate_seeds.py checks this on labels. docs/benchmark.md shows 263 near duplicate false positives for that run. They also include pairs outside the date window and legitimate background rows. The numbers block lists the pair count for both sizes. The reason for blocking is speed, see docs/adr/0004-fuzzy-duplicates-are-blocked.md.
 - duplicate_fuzzy finds a typo duplicate only when the amount is the same and the invoice numbers are similar enough. At the run defaults it flags part of the planted typo duplicates, see the numbers block. A lower invoice_threshold finds more and flags more payments, see the tuned rows.
 - The holiday calendar is US federal holidays only, computed by rule. You can add dates in the settings file.
