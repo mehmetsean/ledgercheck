@@ -35,3 +35,10 @@ def test_holiday_name() -> None:
     assert dates.holiday_name(date(2025, 12, 26)) is None
     assert dates.holiday_name(date(2025, 12, 26), [date(2025, 12, 26)]) is not None
     assert dates.holiday_name(date(2025, 12, 25), us_holidays=False) is None
+
+
+def test_year_9999_has_its_holidays() -> None:
+    found = dates.holidays(9999)
+    assert found[date(9999, 12, 24)] == "Christmas Day"
+    assert found[date(9999, 1, 1)] == "New Year's Day"
+    assert len(found) == 11

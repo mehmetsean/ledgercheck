@@ -58,7 +58,7 @@ def holidays(year: int) -> dict[date, str]:
     """Observed US federal holidays that fall in the given year."""
     out: dict[date, str] = {}
     for y in (year - 1, year, year + 1):
-        if y < 1 or y > 9998:
+        if y < 1 or y > 9999:
             continue
         for d, name in _rules(y):
             if d.year == year:
