@@ -6,7 +6,6 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ### Added
 
-- CONTRIBUTING.md, docs/SUMMARY.md (a short overview of the project) and docs/DUET_NOTES.md.
 - The round_recurring_min_months setting: round entries with the same debit accounts and total in at least that many different months, such as the monthly rent accrual, are not flagged by round_amount. The default is 0 (off), so no measured number changes. On synthetic data (large, 12 months, rate 0.1, seeds 101-130), round_amount precision goes from 0.4196 to 0.9625 at 4 and recall goes from 1.0000 to 0.9872. See docs/adr/0018-round-amount-recurring-series-skip.md.
 - scripts/measure_round_series.py, which scores round_amount for several series minimums.
 - The duplicates.sequence_max_step setting: fuzzy pairs whose invoice numbers have the same text before their final digits and differ by 1 up to that value (INV-1001 and INV-1002) are not flagged. The default is 0 (off), so no measured number changes. On synthetic data (large, 12 months, rate 0.1, seeds 101-130), duplicate_fuzzy precision goes from 0.5134 to 1.0000 at 2 and recall stays 0.8547. See docs/adr/0017-sequential-invoice-number-guard.md.
