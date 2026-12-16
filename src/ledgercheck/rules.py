@@ -63,6 +63,7 @@ def skip_reasons(ledger: Ledger) -> dict[str, str]:
         missing = [t for t in tables if t not in have]
         if missing:
             out[rule] = f"needs {', '.join(missing)}, which is not in the input"
+    out.update(ledger.unavailable)
     return out
 
 
@@ -338,4 +339,5 @@ def run_rules(ledger: Ledger, settings: Settings) -> list[Flag]:
         out.extend(journal_flags(ledger.journal_lines, settings))
     if ledger.invoices is not None:
         out.extend(split_flags(ledger.invoices, settings))
+    out = [f for f in out if f.rule not in ledger.unavailable]
     return sorted(out, key=lambda f: (RULES.index(f.rule), f.unit_id))

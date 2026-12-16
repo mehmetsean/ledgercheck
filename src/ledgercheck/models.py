@@ -44,12 +44,16 @@ class Vendor:
 
 @dataclass(frozen=True)
 class Ledger:
-    """Tables are None when the input has no file for them."""
+    """Tables are None when the input has no file for them.
+
+    unavailable: rule name to the reason its data is not in the export.
+    """
 
     journal_lines: tuple[JournalLine, ...] | None = None
     invoices: tuple[Invoice, ...] | None = None
     payments: tuple[Payment, ...] | None = None
     vendors: tuple[Vendor, ...] | None = None
+    unavailable: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

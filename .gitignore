@@ -18,3 +18,4 @@ data/
 badge-check/
 _site/
 .cache/
+!/tests/fixtures/**/*.csv

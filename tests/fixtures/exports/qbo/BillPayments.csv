@@ -1,0 +1,9 @@
+Synthetic Co (synthetic data)
+Bill Payment List
+
+Date,Num,Vendor,Amount
+01/20/2025,5001,Acme Supply,"$1,500.00"
+02/01/2025,5002,Bright Print,320.00
+02/05/2025,5003,Acme Supply,"1,500.00"
+02/12/2025,5004,Acme Supply,"1,500.00"
+Total,,,"4,820.00"

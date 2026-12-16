@@ -54,6 +54,14 @@ ledgercheck run data --out results
 
 4. Open results/analysis.md. The items are in results/items_to_check.csv. A finished copy of this run is in examples/.
 
+5. To run on a QuickBooks Online export, put Journal.csv, Bills.csv and BillPayments.csv in one folder and use the qbo preset. The column layout is in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/qbo.
+
+```
+ledgercheck run tests/fixtures/exports/qbo --from qbo --out results-qbo
+```
+
+Add `--date-order day_first` if your dates read day/month/year. This preset has no user, approver or period columns, so three rules are skipped and the analysis says which.
+
 The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis has a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
 
 ## Rules

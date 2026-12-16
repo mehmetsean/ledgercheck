@@ -31,6 +31,7 @@ from .evaluate import (
 )
 from .io import plain, read_folder
 from .models import Settings
+from .presets import PRESETS
 from .report import (
     DISCLAIMER,
     NOTICE,
@@ -47,6 +48,17 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("data", type=Path, help="folder with the CSV tables")
     run.add_argument("--out", type=Path, required=True, help="output folder")
     run.add_argument("--column-map", type=Path, help="JSON column map")
+    run.add_argument(
+        "--from",
+        dest="source",
+        choices=sorted(PRESETS),
+        help="read this system's exports",
+    )
+    run.add_argument(
+        "--date-order",
+        choices=("us", "day_first"),
+        help="numeric dates in a --from export, default us",
+    )
     run.add_argument("--settings", type=Path, help="JSON settings")
     run.add_argument("--force", action="store_true", help="replace output files")
     ev = sub.add_parser("evaluate", help="score the rules against synthbiz labels")
@@ -72,9 +84,18 @@ def _settings(args: argparse.Namespace) -> Settings:
 
 def _run(args: argparse.Namespace) -> None:
     check_out_folder(args.out, args.data, args.force)
-    cmap = load_column_map(args.column_map) if args.column_map else None
     settings = _settings(args)
-    ledger = read_folder(args.data, cmap)
+    if args.source:
+        if args.column_map:
+            raise ValueError("--from cannot be combined with --column-map")
+        if not args.data.is_dir():
+            raise ValueError(f"folder not found: {plain(str(args.data))}")
+        ledger = PRESETS[args.source](args.data, args.date_order or "us")
+    else:
+        if args.date_order:
+            raise ValueError("--date-order needs --from")
+        cmap = load_column_map(args.column_map) if args.column_map else None
+        ledger = read_folder(args.data, cmap)
     result = analyze(ledger, settings)
     write_report(args.out, result, args.force)
     where = plain(str(args.out))
