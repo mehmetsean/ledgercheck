@@ -86,7 +86,7 @@ For Business Central, export the G/L Entries page and two Vendor Ledger Entries 
 ledgercheck run tests/fixtures/exports/bc --from bc --out results-bc
 ```
 
-The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis has a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
+The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis starts with the possible duplicate payments, largest amount first, with the total at stake. Then it lists the other rules with their counts and amounts, and a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
 
 ## Rules
 
@@ -160,7 +160,7 @@ The first form scores one labeled folder. The second generates each seed in memo
 - "Caught by any scored rule" (shown in the evaluation report) counts a labeled unit as caught when a flag from any of the nine scored rules lands on it. entry_number_gap and benford_first_digit are not scored.
 - Label types that no rule scores are never an error. A folder score lists them with their counts.
 
-A clean ledger still has items to check. To see what the rules flag when nothing is planted (synthbiz with seed 42, size small, 12 months, rate 0 and the other defaults), run these two commands, then open /tmp/clean_ledger_out/analysis.md and read the "Items to check per rule" table.
+A clean ledger still has items to check. To see what the rules flag when nothing is planted (synthbiz with seed 42, size small, 12 months, rate 0 and the other defaults), run these two commands, then open /tmp/clean_ledger_out/analysis.md and read the "Other rules" table.
 
 ```
 synthbiz generate --anomaly-rate 0 --out /tmp/clean_ledger

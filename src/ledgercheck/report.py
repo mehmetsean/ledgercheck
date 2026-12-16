@@ -7,10 +7,10 @@ import os
 from collections.abc import Sequence
 from pathlib import Path
 
-from .analyze import AnalysisResult
+from .analyze import AnalysisResult, DuplicateItem
 from .benford import BenfordResult
 from .measured import RATE_HEAD, load_measured, rate_rows, setup_lines
-from .rules import RULES
+from .rules import RULES, money
 
 NOTICE = (
     "All rights reserved. You may view the code and run it to evaluate it. "
@@ -73,16 +73,100 @@ def _to_csv(rows: list[list[str]]) -> str:
     return buffer.getvalue()
 
 
-def _rule_rows(result: AnalysisResult) -> list[tuple[str, str, str]]:
+DUP_RULES = ("duplicate_exact", "duplicate_fuzzy")
+DUP_HEAD = [
+    "Amount",
+    "Vendor",
+    "Earlier paid",
+    "Later paid",
+    "Earlier invoice",
+    "Later invoice",
+    "Earlier amount",
+    "Rule",
+    "Reason",
+]
+DUP_RIGHT = (0, 6)
+RULE_HEAD = ["Rule", "Items", "Amount touched", "Note"]
+RULE_NOTE = (
+    "Amount touched is the debit total of the lines listed, or the invoice amount, "
+    "so one entry can count in several rules. entry_number_gap has no amount."
+)
+
+
+def _rule_rows(result: AnalysisResult) -> list[tuple[str, str, str, str]]:
     rows = []
     for rule in RULES:
-        if rule == "benford_first_digit":
+        if rule == "benford_first_digit" or rule in DUP_RULES:
             continue
         if rule in result.skips:
-            rows.append((rule, "SKIP", result.skips[rule]))
-        else:
-            rows.append((rule, str(result.counts[rule]), ""))
+            rows.append((rule, "SKIP", "", result.skips[rule]))
+            continue
+        cents = result.rule_cents.get(rule)
+        amount = "" if cents is None else money(cents)
+        rows.append((rule, str(result.counts[rule]), amount, ""))
     return rows
+
+
+def _dup_rows(items: list[DuplicateItem]) -> list[list[str]]:
+    return [
+        [
+            money(x.amount_cents),
+            x.vendor,
+            x.earlier_date,
+            x.later_date,
+            x.earlier_invoice,
+            x.later_invoice,
+            money(x.earlier_cents),
+            x.rule,
+            x.reason,
+        ]
+        for x in items
+    ]
+
+
+def _dup_skips(result: AnalysisResult) -> list[str]:
+    return [f"SKIP {r}: {result.skips[r]}" for r in DUP_RULES if r in result.skips]
+
+
+def _dup_total(result: AnalysisResult) -> str:
+    total = sum(x.amount_cents for x in result.duplicates)
+    count = len(result.duplicates)
+    return (
+        f"{count} possible duplicate payments, {money(total)} at stake "
+        "(the amount of each later payment). Largest amounts first."
+    )
+
+
+def md_cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ").replace("\r", " ")
+
+
+def _dup_markdown(result: AnalysisResult) -> list[str]:
+    out = ["## Possible duplicate payments", ""]
+    skips = _dup_skips(result)
+    if len(skips) == len(DUP_RULES):
+        return out + [*skips, ""]
+    out += [_dup_total(result), ""] + [*skips, ""] * bool(skips)
+    if not result.duplicates:
+        return out
+    out += ["| " + " | ".join(DUP_HEAD) + " |"]
+    out += ["| " + " | ".join("---" for _ in DUP_HEAD) + " |"]
+    for row in _dup_rows(result.duplicates):
+        out.append("| " + " | ".join(md_cell(c) for c in row) + " |")
+    return out + [""]
+
+
+def _dup_html(result: AnalysisResult) -> list[str]:
+    out = ["<h2>Possible duplicate payments</h2>"]
+    skips = _dup_skips(result)
+    if len(skips) == len(DUP_RULES):
+        return out + [f"<p>{h(x)}</p>" for x in skips]
+    out += [f"<p>{h(_dup_total(result))}</p>"]
+    out += [f"<p>{h(x)}</p>" for x in skips]
+    if result.duplicates:
+        rows = _dup_rows(result.duplicates)
+        out.append(html_table(DUP_HEAD, rows, DUP_RIGHT))
+    return out
 
 
 def _input_lines(result: AnalysisResult) -> list[str]:
@@ -157,15 +241,14 @@ def _measured_html() -> list[str]:
 
 def markdown(result: AnalysisResult) -> str:
     out = ["# ledgercheck analysis", "", NOTICE, "", DISCLAIMER, "", FLAG_NOTE, ""]
+    out += _dup_markdown(result)
+    out += ["## Other rules", "", RULE_NOTE, ""]
+    out += ["| " + " | ".join(RULE_HEAD) + " |"]
+    out += ["| " + " | ".join("---" for _ in RULE_HEAD) + " |"]
+    out += ["| " + " | ".join(md_cell(c) for c in r) + " |" for r in _rule_rows(result)]
+    out += ["", _dup_line(result), ""]
     out += ["## Input", ""] + [f"- {line}" for line in _input_lines(result)] + [""]
-    out += [
-        "## Items to check per rule",
-        "",
-        "| Rule | Items | Note |",
-        "| --- | --- | --- |",
-    ]
-    out += [f"| {r} | {n} | {note} |" for r, n, note in _rule_rows(result)]
-    out += ["", _dup_line(result), ""] + _measured_markdown()
+    out += _measured_markdown()
     out += ["## Benford first digit", ""]
     if not result.benford:
         out += [
@@ -185,10 +268,19 @@ def h(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def html_table(head: list[str], rows: Sequence[Sequence[str]]) -> str:
-    out = ["<table>", "<tr>" + "".join(f"<th>{h(c)}</th>" for c in head) + "</tr>"]
+def html_table(
+    head: list[str], rows: Sequence[Sequence[str]], right: Sequence[int] = ()
+) -> str:
+    def cell(tag: str, i: int, text: str) -> str:
+        style = ' class="num"' if i in right else ""
+        return f"<{tag}{style}>{h(text)}</{tag}>"
+
+    out = ["<table>"]
+    out.append("<tr>" + "".join(cell("th", i, c) for i, c in enumerate(head)) + "</tr>")
     for row in rows:
-        out.append("<tr>" + "".join(f"<td>{h(c)}</td>" for c in row) + "</tr>")
+        out.append(
+            "<tr>" + "".join(cell("td", i, c) for i, c in enumerate(row)) + "</tr>"
+        )
     out.append("</table>")
     return "\n".join(out)
 
@@ -199,11 +291,13 @@ def page(result: AnalysisResult) -> str:
         f"<p>{h(NOTICE)}</p>",
         f"<p>{h(DISCLAIMER)}</p>",
         f"<p>{h(FLAG_NOTE)}</p>",
+        *_dup_html(result),
+        "<h2>Other rules</h2>",
+        f"<p>{h(RULE_NOTE)}</p>",
+        html_table(RULE_HEAD, _rule_rows(result), (1, 2)),
+        f"<p>{h(_dup_line(result))}</p>",
         "<h2>Input</h2>",
         "<ul>" + "".join(f"<li>{h(x)}</li>" for x in _input_lines(result)) + "</ul>",
-        "<h2>Items to check per rule</h2>",
-        html_table(["Rule", "Items", "Note"], _rule_rows(result)),
-        f"<p>{h(_dup_line(result))}</p>",
         *_measured_html(),
         "<h2>Benford first digit</h2>",
     ]
@@ -222,6 +316,8 @@ def page(result: AnalysisResult) -> str:
     )
     style += "table{border-collapse:collapse}"
     style += "td,th{border:1px solid #888;padding:.25rem .5rem}"
+    style += ".num{text-align:right;font-variant-numeric:tabular-nums}"
+    style += "table{display:block;overflow-x:auto}"
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'

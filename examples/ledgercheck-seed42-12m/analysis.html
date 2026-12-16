@@ -4,30 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ledgercheck analysis</title>
-<style>body{font-family:sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse}td,th{border:1px solid #888;padding:.25rem .5rem}</style>
+<style>body{font-family:sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse}td,th{border:1px solid #888;padding:.25rem .5rem}.num{text-align:right;font-variant-numeric:tabular-nums}table{display:block;overflow-x:auto}</style>
 </head>
 <body>
 <h1>ledgercheck analysis</h1>
 <p>All rights reserved. You may view the code and run it to evaluate it. Commercial use needs a paid license from Mehmet Tuzunkan: https://www.linkedin.com/in/mstuzunkan</p>
 <p>Decision support only, not legal, tax, accounting or assurance advice. No guarantee of compliance, and no guarantee that all errors or duplicate payments are found. False positives and misses are expected; the measured rates are shown.</p>
 <p>Every line is an item to check. It is not a finding of fraud or error. A rare_poster line only says that a user id posts rarely.</p>
-<h2>Input</h2>
-<ul><li>journal_lines: 1440 rows</li><li>ap_invoices: 217 rows</li><li>ap_payments: 185 rows</li><li>vendors: 9 rows</li><li>journal entry ids with no trailing digits, skipped by entry_number_gap: 0</li><li>journal entry ids that share a number: 0</li></ul>
-<h2>Items to check per rule</h2>
+<h2>Possible duplicate payments</h2>
+<p>44 possible duplicate payments, 27,609.45 at stake (the amount of each later payment). Largest amounts first.</p>
 <table>
-<tr><th>Rule</th><th>Items</th><th>Note</th></tr>
-<tr><td>weekend_posting</td><td>17</td><td></td></tr>
-<tr><td>holiday_posting</td><td>11</td><td></td></tr>
-<tr><td>round_amount</td><td>37</td><td></td></tr>
-<tr><td>rare_poster</td><td>5</td><td></td></tr>
-<tr><td>no_approver</td><td>47</td><td></td></tr>
-<tr><td>period_mismatch</td><td>11</td><td></td></tr>
-<tr><td>split_under_limit</td><td>4</td><td></td></tr>
-<tr><td>duplicate_exact</td><td>1</td><td></td></tr>
-<tr><td>duplicate_fuzzy</td><td>43</td><td></td></tr>
-<tr><td>entry_number_gap</td><td>0</td><td></td></tr>
+<tr><th class="num">Amount</th><th>Vendor</th><th>Earlier paid</th><th>Later paid</th><th>Earlier invoice</th><th>Later invoice</th><th class="num">Earlier amount</th><th>Rule</th><th>Reason</th></tr>
+<tr><td class="num">3,548.68</td><td>Redwood Plastics Co</td><td>2025-03-05</td><td>2025-03-06</td><td>58174</td><td>558174</td><td class="num">3,548.68</td><td>duplicate_fuzzy</td><td>Paid 1 days after APP-000127, same amount, vendor name similarity 1.00, invoice number similarity 0.83</td></tr>
+<tr><td class="num">1,783.06</td><td>Redwood Plastics Co.</td><td>2025-05-14</td><td>2025-05-16</td><td>44282</td><td>44282</td><td class="num">1,783.06</td><td>duplicate_fuzzy</td><td>Paid 2 days after APP-000125, same amount, vendor name similarity 1.00, invoice number similarity 1.00</td></tr>
+<tr><td class="num">937.21</td><td>Harbor Logistics Corp</td><td>2025-03-20</td><td>2025-03-24</td><td>52415</td><td>52415</td><td class="num">937.21</td><td>duplicate_exact</td><td>Invoice API-000145 was paid twice, first by APP-000123</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-02-18</td><td>2025-02-24</td><td>FR-00273</td><td>FR-00274</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 6 days after APP-000140, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-02-18</td><td>2025-03-03</td><td>FR-00273</td><td>FR-00275</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 13 days after APP-000140, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-02-24</td><td>2025-03-10</td><td>FR-00274</td><td>FR-00276</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000141, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-03-03</td><td>2025-03-17</td><td>FR-00275</td><td>FR-00277</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000142, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-03-10</td><td>2025-03-24</td><td>FR-00276</td><td>FR-00278</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000143, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-03-17</td><td>2025-03-31</td><td>FR-00277</td><td>FR-00279</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000144, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-04-07</td><td>2025-04-14</td><td>FR-00280</td><td>FR-00281</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 7 days after APP-000147, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-04-07</td><td>2025-04-21</td><td>FR-00280</td><td>FR-00282</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000147, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-04-14</td><td>2025-04-28</td><td>FR-00281</td><td>FR-00283</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000148, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-04-21</td><td>2025-05-05</td><td>FR-00282</td><td>FR-00284</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000149, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-04-28</td><td>2025-05-12</td><td>FR-00283</td><td>FR-00285</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000150, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-05-05</td><td>2025-05-19</td><td>FR-00284</td><td>FR-00286</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000151, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-05-19</td><td>2025-05-27</td><td>FR-00286</td><td>FR-00287</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 8 days after APP-000153, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-05-19</td><td>2025-06-02</td><td>FR-00286</td><td>FR-00288</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000153, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-05-27</td><td>2025-06-09</td><td>FR-00287</td><td>FR-00289</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 13 days after APP-000154, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-06-16</td><td>2025-06-23</td><td>FR-00290</td><td>FR-00291</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 7 days after APP-000157, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-06-16</td><td>2025-06-30</td><td>FR-00290</td><td>FR-00292</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000157, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-06-23</td><td>2025-07-07</td><td>FR-00291</td><td>FR-00293</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000158, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-06-30</td><td>2025-07-14</td><td>FR-00292</td><td>FR-00294</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000159, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-07-07</td><td>2025-07-21</td><td>FR-00293</td><td>FR-00295</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000160, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-07-14</td><td>2025-07-28</td><td>FR-00294</td><td>FR-00296</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000161, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-07-21</td><td>2025-08-04</td><td>FR-00295</td><td>FR-00297</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000162, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-07-28</td><td>2025-08-11</td><td>FR-00296</td><td>FR-00298</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000163, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-08-04</td><td>2025-08-18</td><td>FR-00297</td><td>FR-00299</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000164, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-08-25</td><td>2025-09-02</td><td>FR-00300</td><td>FR-00301</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 8 days after APP-000167, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-08-25</td><td>2025-09-08</td><td>FR-00300</td><td>FR-00302</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000167, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-09-02</td><td>2025-09-15</td><td>FR-00301</td><td>FR-00303</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 13 days after APP-000168, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-09-08</td><td>2025-09-22</td><td>FR-00302</td><td>FR-00304</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000169, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-09-15</td><td>2025-09-29</td><td>FR-00303</td><td>FR-00305</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000170, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-09-22</td><td>2025-10-06</td><td>FR-00304</td><td>FR-00306</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000171, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-10-06</td><td>2025-10-14</td><td>FR-00306</td><td>FR-00307</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 8 days after APP-000173, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-10-06</td><td>2025-10-20</td><td>FR-00306</td><td>FR-00308</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000173, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-10-14</td><td>2025-10-27</td><td>FR-00307</td><td>FR-00309</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 13 days after APP-000174, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-11-03</td><td>2025-11-10</td><td>FR-00310</td><td>FR-00311</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 7 days after APP-000177, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-11-03</td><td>2025-11-17</td><td>FR-00310</td><td>FR-00312</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000177, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-11-10</td><td>2025-11-24</td><td>FR-00311</td><td>FR-00313</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000178, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-11-17</td><td>2025-12-01</td><td>FR-00312</td><td>FR-00314</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000179, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-11-24</td><td>2025-12-08</td><td>FR-00313</td><td>FR-00315</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000180, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-12-01</td><td>2025-12-15</td><td>FR-00314</td><td>FR-00316</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000181, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-12-08</td><td>2025-12-22</td><td>FR-00315</td><td>FR-00317</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000182, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+<tr><td class="num">520.50</td><td>Silverline Electric Co</td><td>2025-12-15</td><td>2025-12-29</td><td>FR-00316</td><td>FR-00318</td><td class="num">520.50</td><td>duplicate_fuzzy</td><td>Paid 14 days after APP-000183, same amount, vendor name similarity 1.00, invoice number similarity 0.86</td></tr>
+</table>
+<h2>Other rules</h2>
+<p>Amount touched is the debit total of the lines listed, or the invoice amount, so one entry can count in several rules. entry_number_gap has no amount.</p>
+<table>
+<tr><th>Rule</th><th class="num">Items</th><th class="num">Amount touched</th><th>Note</th></tr>
+<tr><td>weekend_posting</td><td class="num">17</td><td class="num">24,183.59</td><td></td></tr>
+<tr><td>holiday_posting</td><td class="num">11</td><td class="num">10,340.94</td><td></td></tr>
+<tr><td>round_amount</td><td class="num">37</td><td class="num">1,237,000.00</td><td></td></tr>
+<tr><td>rare_poster</td><td class="num">5</td><td class="num">10,209.50</td><td></td></tr>
+<tr><td>no_approver</td><td class="num">47</td><td class="num">60,255.37</td><td></td></tr>
+<tr><td>period_mismatch</td><td class="num">11</td><td class="num">20,414.05</td><td></td></tr>
+<tr><td>split_under_limit</td><td class="num">4</td><td class="num">37,396.90</td><td></td></tr>
+<tr><td>entry_number_gap</td><td class="num">0</td><td class="num"></td><td></td></tr>
 </table>
 <p>duplicate_fuzzy search: k = 3 (most same-amount payments in one window), 89 pair compares.</p>
+<h2>Input</h2>
+<ul><li>journal_lines: 1440 rows</li><li>ap_invoices: 217 rows</li><li>ap_payments: 185 rows</li><li>vendors: 9 rows</li><li>journal entry ids with no trailing digits, skipped by entry_number_gap: 0</li><li>journal entry ids that share a number: 0</li></ul>
 <h2>Measured on synthetic data</h2>
 <p>All rates here are measured on synthetic data (synthbiz). These rates come from generated data, so they do not predict precision or recall on real books.</p>
 <p>Report seeds 101-130, tuning seeds 1-10, size large, 12 months.</p>

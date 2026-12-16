@@ -6,6 +6,74 @@ Decision support only, not legal, tax, accounting or assurance advice. No guaran
 
 Every line is an item to check. It is not a finding of fraud or error. A rare_poster line only says that a user id posts rarely.
 
+## Possible duplicate payments
+
+44 possible duplicate payments, 27,609.45 at stake (the amount of each later payment). Largest amounts first.
+
+| Amount | Vendor | Earlier paid | Later paid | Earlier invoice | Later invoice | Earlier amount | Rule | Reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3,548.68 | Redwood Plastics Co | 2025-03-05 | 2025-03-06 | 58174 | 558174 | 3,548.68 | duplicate_fuzzy | Paid 1 days after APP-000127, same amount, vendor name similarity 1.00, invoice number similarity 0.83 |
+| 1,783.06 | Redwood Plastics Co. | 2025-05-14 | 2025-05-16 | 44282 | 44282 | 1,783.06 | duplicate_fuzzy | Paid 2 days after APP-000125, same amount, vendor name similarity 1.00, invoice number similarity 1.00 |
+| 937.21 | Harbor Logistics Corp | 2025-03-20 | 2025-03-24 | 52415 | 52415 | 937.21 | duplicate_exact | Invoice API-000145 was paid twice, first by APP-000123 |
+| 520.50 | Silverline Electric Co | 2025-02-18 | 2025-02-24 | FR-00273 | FR-00274 | 520.50 | duplicate_fuzzy | Paid 6 days after APP-000140, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-02-18 | 2025-03-03 | FR-00273 | FR-00275 | 520.50 | duplicate_fuzzy | Paid 13 days after APP-000140, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-02-24 | 2025-03-10 | FR-00274 | FR-00276 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000141, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-03-03 | 2025-03-17 | FR-00275 | FR-00277 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000142, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-03-10 | 2025-03-24 | FR-00276 | FR-00278 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000143, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-03-17 | 2025-03-31 | FR-00277 | FR-00279 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000144, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-04-07 | 2025-04-14 | FR-00280 | FR-00281 | 520.50 | duplicate_fuzzy | Paid 7 days after APP-000147, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-04-07 | 2025-04-21 | FR-00280 | FR-00282 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000147, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-04-14 | 2025-04-28 | FR-00281 | FR-00283 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000148, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-04-21 | 2025-05-05 | FR-00282 | FR-00284 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000149, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-04-28 | 2025-05-12 | FR-00283 | FR-00285 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000150, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-05-05 | 2025-05-19 | FR-00284 | FR-00286 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000151, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-05-19 | 2025-05-27 | FR-00286 | FR-00287 | 520.50 | duplicate_fuzzy | Paid 8 days after APP-000153, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-05-19 | 2025-06-02 | FR-00286 | FR-00288 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000153, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-05-27 | 2025-06-09 | FR-00287 | FR-00289 | 520.50 | duplicate_fuzzy | Paid 13 days after APP-000154, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-06-16 | 2025-06-23 | FR-00290 | FR-00291 | 520.50 | duplicate_fuzzy | Paid 7 days after APP-000157, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-06-16 | 2025-06-30 | FR-00290 | FR-00292 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000157, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-06-23 | 2025-07-07 | FR-00291 | FR-00293 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000158, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-06-30 | 2025-07-14 | FR-00292 | FR-00294 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000159, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-07-07 | 2025-07-21 | FR-00293 | FR-00295 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000160, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-07-14 | 2025-07-28 | FR-00294 | FR-00296 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000161, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-07-21 | 2025-08-04 | FR-00295 | FR-00297 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000162, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-07-28 | 2025-08-11 | FR-00296 | FR-00298 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000163, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-08-04 | 2025-08-18 | FR-00297 | FR-00299 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000164, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-08-25 | 2025-09-02 | FR-00300 | FR-00301 | 520.50 | duplicate_fuzzy | Paid 8 days after APP-000167, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-08-25 | 2025-09-08 | FR-00300 | FR-00302 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000167, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-09-02 | 2025-09-15 | FR-00301 | FR-00303 | 520.50 | duplicate_fuzzy | Paid 13 days after APP-000168, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-09-08 | 2025-09-22 | FR-00302 | FR-00304 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000169, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-09-15 | 2025-09-29 | FR-00303 | FR-00305 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000170, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-09-22 | 2025-10-06 | FR-00304 | FR-00306 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000171, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-10-06 | 2025-10-14 | FR-00306 | FR-00307 | 520.50 | duplicate_fuzzy | Paid 8 days after APP-000173, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-10-06 | 2025-10-20 | FR-00306 | FR-00308 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000173, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-10-14 | 2025-10-27 | FR-00307 | FR-00309 | 520.50 | duplicate_fuzzy | Paid 13 days after APP-000174, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-11-03 | 2025-11-10 | FR-00310 | FR-00311 | 520.50 | duplicate_fuzzy | Paid 7 days after APP-000177, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-11-03 | 2025-11-17 | FR-00310 | FR-00312 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000177, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-11-10 | 2025-11-24 | FR-00311 | FR-00313 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000178, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-11-17 | 2025-12-01 | FR-00312 | FR-00314 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000179, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-11-24 | 2025-12-08 | FR-00313 | FR-00315 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000180, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-12-01 | 2025-12-15 | FR-00314 | FR-00316 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000181, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-12-08 | 2025-12-22 | FR-00315 | FR-00317 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000182, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+| 520.50 | Silverline Electric Co | 2025-12-15 | 2025-12-29 | FR-00316 | FR-00318 | 520.50 | duplicate_fuzzy | Paid 14 days after APP-000183, same amount, vendor name similarity 1.00, invoice number similarity 0.86 |
+
+## Other rules
+
+Amount touched is the debit total of the lines listed, or the invoice amount, so one entry can count in several rules. entry_number_gap has no amount.
+
+| Rule | Items | Amount touched | Note |
+| --- | --- | --- | --- |
+| weekend_posting | 17 | 24,183.59 |  |
+| holiday_posting | 11 | 10,340.94 |  |
+| round_amount | 37 | 1,237,000.00 |  |
+| rare_poster | 5 | 10,209.50 |  |
+| no_approver | 47 | 60,255.37 |  |
+| period_mismatch | 11 | 20,414.05 |  |
+| split_under_limit | 4 | 37,396.90 |  |
+| entry_number_gap | 0 |  |  |
+
+duplicate_fuzzy search: k = 3 (most same-amount payments in one window), 89 pair compares.
+
 ## Input
 
 - journal_lines: 1440 rows
@@ -14,23 +82,6 @@ Every line is an item to check. It is not a finding of fraud or error. A rare_po
 - vendors: 9 rows
 - journal entry ids with no trailing digits, skipped by entry_number_gap: 0
 - journal entry ids that share a number: 0
-
-## Items to check per rule
-
-| Rule | Items | Note |
-| --- | --- | --- |
-| weekend_posting | 17 |  |
-| holiday_posting | 11 |  |
-| round_amount | 37 |  |
-| rare_poster | 5 |  |
-| no_approver | 47 |  |
-| period_mismatch | 11 |  |
-| split_under_limit | 4 |  |
-| duplicate_exact | 1 |  |
-| duplicate_fuzzy | 43 |  |
-| entry_number_gap | 0 |  |
-
-duplicate_fuzzy search: k = 3 (most same-amount payments in one window), 89 pair compares.
 
 ## Measured on synthetic data
 
