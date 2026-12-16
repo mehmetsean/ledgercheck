@@ -14,7 +14,7 @@
 
 ledgercheck checks CSV exports of journal entries, AP invoices and AP payments for patterns worth a second look. It uses only the Python standard library and runs on your own machine. It writes a list of items to check, with a plain reason for each one. It also scores nine rules against synthbiz data, where the anomalies are labeled, so each scored rule has a measured precision and recall next to it. Every flag is an item to check, not a finding of fraud or error. The output is an analysis.
 
-Status: version 0.1.0. Changes are listed in CHANGELOG.md.
+Status: version 0.2.0. Changes are listed in CHANGELOG.md. What is read and where the output goes: DATA-HANDLING.md.
 
 A sample output is in examples/ledgercheck-seed42-12m/analysis.md. It is made from synthetic data.
 

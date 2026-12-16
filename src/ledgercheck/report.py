@@ -5,8 +5,10 @@ import html
 import io
 import os
 from collections.abc import Sequence
+from datetime import UTC, date, datetime
 from pathlib import Path
 
+from . import __version__
 from .analyze import AnalysisResult, DuplicateItem
 from .benford import BenfordResult
 from .measured import RATE_HEAD, load_measured, rate_rows, setup_lines
@@ -28,6 +30,20 @@ FLAG_NOTE = (
     "A rare_poster line only says that a user id posts rarely."
 )
 SITE = "https://tuzunko.com"
+
+
+def run_date() -> str:
+    """Today, or the day in SOURCE_DATE_EPOCH so a rebuild gives the same bytes."""
+    epoch = os.environ.get("SOURCE_DATE_EPOCH", "")
+    if epoch.isdigit():
+        return datetime.fromtimestamp(int(epoch), UTC).date().isoformat()
+    return date.today().isoformat()
+
+
+def stamp(day: str) -> str:
+    return f"ledgercheck {__version__}, run {day}"
+
+
 FILES = ("items_to_check.csv", "analysis.md", "analysis.html", "README.txt")
 CSV_HEADER = ["rule", "table", "unit_id", "row_ids", "reason"]
 RISKY_START = ("=", "+", "-", "@", "\t", "\r", "\n")
@@ -240,7 +256,7 @@ def _measured_html() -> list[str]:
     return out + [scroll_table(RATE_HEAD, rate_rows(doc))]
 
 
-def markdown(result: AnalysisResult) -> str:
+def markdown(result: AnalysisResult, day: str | None = None) -> str:
     out = ["# ledgercheck analysis", "", NOTICE, "", DISCLAIMER, "", FLAG_NOTE, ""]
     out += _dup_markdown(result)
     out += ["## Other rules", "", RULE_NOTE, ""]
@@ -262,6 +278,7 @@ def markdown(result: AnalysisResult) -> str:
         out += [f"| {a} | {c} | {s} | {e} |" for a, c, s, e in _digit_rows(b)]
         out += ["", _benford_tail(b), ""]
     out += ["The items are listed in items_to_check.csv.", ""]
+    out += ["---", "", f"{stamp(day or run_date())}. {SITE}", ""]
     return "\n".join(out)
 
 
@@ -328,7 +345,7 @@ vertical-align:middle}
 @top-right{content:"Analysis of journal entries and payables";color:#5b6b80;
 font:8pt Arial,sans-serif;vertical-align:middle}
 @bottom-left{
-content:"Decision support only. Items to check, not findings. https://tuzunko.com";
+content:"@@STAMP@@. Items to check, not findings. https://tuzunko.com";
 color:#5b6b80;font:7pt Arial,sans-serif}
 @bottom-right{content:"Page " counter(page) " of " counter(pages);color:#5b6b80;
 font:7pt Arial,sans-serif}}
@@ -434,7 +451,7 @@ def _dup_section(result: AnalysisResult) -> list[str]:
     return out + ["</section>"]
 
 
-def page(result: AnalysisResult) -> str:
+def page(result: AnalysisResult, day: str | None = None) -> str:
     body = [
         *_summary_html(result),
         *_dup_section(result),
@@ -470,12 +487,14 @@ def page(result: AnalysisResult) -> str:
         '<span class="title">Analysis of journal entries and payables</span>'
         "</div></header>"
     )
-    foot = f"<footer>{h(DISCLAIMER)} {SITE}</footer>"
+    mark = stamp(day or run_date())
+    style = STYLE.replace("@@STAMP@@", mark)
+    foot = f"<footer>{h(mark)}. {h(DISCLAIMER)} {SITE}</footer>"
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
         "<title>ledgercheck analysis</title>\n"
-        f"<style>{STYLE}</style>\n</head>\n<body>\n"
+        f"<style>{style}</style>\n</head>\n<body>\n"
         + top
         + "\n<main>\n"
         + "\n".join(body)
@@ -532,6 +551,7 @@ def write(out: Path, name: str, text: str) -> None:
 def write_report(out: Path, result: AnalysisResult, force: bool = False) -> None:
     prepare(out, force)
     write(out, "items_to_check.csv", csv_text(result))
-    write(out, "analysis.md", markdown(result))
-    write(out, "analysis.html", page(result))
+    day = run_date()
+    write(out, "analysis.md", markdown(result, day))
+    write(out, "analysis.html", page(result, day))
     write(out, "README.txt", README)

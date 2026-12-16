@@ -4,8 +4,16 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-16
+
 ### Added
 
+- Import presets: `ledgercheck run DATA --from qbo|xero|netsuite|intacct|bc` reads each system's own export layout, with `--date-order us|day_first` for numeric dates. The layouts and what is not confirmed are in docs/import-formats.md. Synthetic fixtures for each layout are in tests/fixtures/exports.
+- Excel files: the optional `xlsx` extra (openpyxl) lets every preset read .xlsx files.
+- Flexible amounts in a column map: `"amounts": "flexible"` reads thousand separators, a leading $ or USD, parentheses and a trailing minus. `"date_order"` reads numeric dates. The default stays strict.
+- docs/guide.md, docs/faq.md (every error message from io.py, checked by a test) and a sourced Compared with section in the README.
+- DATA-HANDLING.md: what is read, what is written and that nothing leaves the computer.
+- `ledgercheck --version`. Every report footer shows the version and the run date. `SOURCE_DATE_EPOCH` sets the run date, which keeps the examples reproducible.
 - The client profile: `--profile client` or `"profile": "client"` in the settings file sets sequence_max_step 2, recurring_min_count 3, close_window_days 3, round_recurring_min_months 4 and the new rare_skip_prefixes setting to SYSTEM_. The default stays the research profile, so no measured number changes. The evaluation, measured.json and the README numbers block show both profiles. The browser demo uses the client profile by default and can switch back.
 - The rare_skip_prefixes setting: rare_poster never flags a user id that starts with one of the listed texts.
 - docs/SUMMARY.md (a short overview of the project).
@@ -19,6 +27,12 @@ All notable changes are listed here. The format follows Keep a Changelog.
 - scripts/measure_close_window.py, which scores period_mismatch for several windows.
 - The rare_skip_users setting: user ids that rare_poster never flags. The default is empty, so no measured number changes. See docs/adr/0014-rare-poster-skip-list.md.
 - scripts/measure_skip_users.py, which scores rare_poster with and without the system user skip list.
+
+### Changed
+
+- analysis.html and analysis.md start with possible duplicate payments ranked by amount, with the total at stake, then the other rules with their counts and dollars.
+- analysis.html is rebuilt in the report look: a one-page summary first, then the sections, with print styles for A4 and Letter and no horizontal scroll at 390 px.
+- The README starts with who it is for, the problem, the result, the demo and the fixed-fee diagnostic. The measurement text moved below Quickstart.
 
 ### Fixed
 

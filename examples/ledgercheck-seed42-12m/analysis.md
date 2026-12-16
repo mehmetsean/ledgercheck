@@ -164,3 +164,7 @@ journal_lines.debit_cents: status weak_sample (720 non-zero values, fewer than 5
 Mean absolute deviation 0.0383 (nonconformity). Chi-square 145.28 with 8 degrees of freedom, p-value 0.0000. Chi-square rejects almost any large sample, even a tiny gap from the Benford shares. Read the mean absolute deviation first.
 
 The items are listed in items_to_check.csv.
+
+---
+
+ledgercheck 0.2.0, run 2026-12-16. https://tuzunko.com

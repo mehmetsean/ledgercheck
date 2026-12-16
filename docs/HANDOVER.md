@@ -1,21 +1,21 @@
 # Handover
 
 ## Last state
-analysis.html is rebuilt in the report look: header band, one-page summary first, then the sections. The README first screen is done, and docs/guide.md, docs/faq.md and the README Compared with section are written. Branch lanel1/guide-faq, checks pass.
+Version 0.2.0 is ready. Every report footer (analysis.html, the print margin and analysis.md) shows the version and the run date. Branch lanel1/release-020, checks pass, the wheel builds with `uvx --from build pyproject-build --wheel`.
 
 ## Done
 - Import presets for QuickBooks Online, Xero, NetSuite, Sage Intacct, Business Central, with an optional xlsx extra.
-- Money first report order.
-- Client profile: PROFILES in models.py, rare_skip_prefixes setting, `--profile` flag, evaluation and README numbers block show both profiles, browser demo defaults to client with a switch.
-- README first screen, guide, FAQ (every io.py message, tested in tests/test_docs.py) and a sourced Compared with section. Sources were read on 2026-12-16. The APEX Analytix firstStrike pages could not be read, so the README says not confirmed. Xero, NetSuite, Business Central and QuickBooks Online duplicate checks are also not confirmed.
-- Branded report: summary page (period, rows read, items to check, money at stake, top five), print CSS with page margin boxes for header and footer, tables scroll inside their own box. tests/test_report_html.py and tests_browser/test_report_page.py (390 px, 1366 px, A4 and Letter PDF).
+- Money first report order, client profile, branded report with print CSS.
+- README first screen, guide, FAQ and a sourced Compared with section. APEX firstStrike and the duplicate checks of QuickBooks Online, Xero, NetSuite and Business Central are not confirmed.
+- Release 0.2.0: version in pyproject, `--version`, footer version and run date (SOURCE_DATE_EPOCH sets the date, make_examples.py fixes it), DATA-HANDLING.md, CHANGELOG entry, demo page note and flexible amounts option.
 
 ## Open, in order
-1. Release 0.2.0 (L1.7): add version and run date to the report footer (the footer has the disclaimer and the site only for now).
+1. Merge decision and tagging 0.2.0 are Mehmet's.
+2. Several lanel1 branches were reported PUSH_FAILED in the integrator log. Not a code problem.
 
 ## Notes
 - The licence notice in the report holds a LinkedIn URL as plain text. It is the only outside URL besides https://tuzunko.com. The test allows exactly these two.
 - Run the browser tests with LEDGERCHECK_CHROME set to a Chromium binary if playwright's own browser is missing: `pytest tests_browser/test_report_page.py --no-cov`.
 
 ## Next step
-L1.7: release 0.2.0 (DATA-HANDLING.md, CHANGELOG, version, footer version and run date, demo page, python -m build).
+Mehmet decides the merge and the tag. No lane task is left.

@@ -63,7 +63,7 @@
 </form>
 
 <form id="files-form" hidden>
-<p class="note wide">Choose CSV files, then say which file is which table and which column is which field. Files must be UTF-8 CSV with a header row. Large files can run out of memory in a browser tab, so the page stops at 150 MB in total. The command line has no such limit.</p>
+<p class="note wide">Choose CSV files, then say which file is which table and which column is which field. Files must be UTF-8 CSV with a header row. Large files can run out of memory in a browser tab, so the page stops at 150 MB in total. The command line has no such limit. It also reads exports from QuickBooks Online, Xero, NetSuite, Sage Intacct and Business Central directly with <code>--from</code> and reads .xlsx files, see the guide in the source repository.</p>
 <div class="field wide">
 <label for="file-input">CSV files</label>
 <input id="file-input" type="file" accept=".csv,text/csv" multiple>
@@ -82,6 +82,7 @@
 <select id="amounts" autocomplete="off">
 <option value="cents">cents (123456 is 1,234.56)</option>
 <option value="dollars">dollars (1234.56)</option>
+<option value="flexible">dollars with $, commas, (parentheses) or a trailing minus</option>
 </select>
 </div>
 <div id="mapping" class="wide"></div>

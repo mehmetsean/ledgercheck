@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ledgercheck"
-version = "0.1.0"
+version = "0.2.0"
 description = "Journal entry and duplicate payment checks that run on your own machine."
 readme = "README.md"
 requires-python = ">=3.11"

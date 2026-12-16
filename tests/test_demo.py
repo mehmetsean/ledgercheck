@@ -163,6 +163,30 @@ def test_files_mode_with_renamed_columns_and_dollars(tmp_path: Path) -> None:
     assert result["items"] == []
 
 
+def test_files_mode_reads_flexible_amounts(tmp_path: Path) -> None:
+    folder = tmp_path / "in"
+    folder.mkdir()
+    write(
+        folder / "bills.csv",
+        ["Bill", "Supplier", "Number", "Date", "Total"],
+        [["I1", "V1", "A-1", "2025-03-03", "$4,000.00"]],
+    )
+    tables = {
+        "ap_invoices": {
+            "file": "bills.csv",
+            "columns": {
+                "invoice_id": "Bill",
+                "vendor_id": "Supplier",
+                "invoice_number": "Number",
+                "invoice_date": "Date",
+                "amount_cents": "Total",
+            },
+        }
+    }
+    result = demo.run_files(str(folder), tables, amounts="flexible")
+    assert result["tables"]["ap_invoices"] == 1
+
+
 def test_files_mode_does_not_read_a_table_the_user_left_out(tmp_path: Path) -> None:
     folder = tmp_path / "in"
     shutil.copytree(EXAMPLE_DATA, folder)

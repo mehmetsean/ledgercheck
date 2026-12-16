@@ -5,6 +5,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 
+from . import __version__
 from .analyze import analyze
 from .config import load_column_map, load_settings
 from .eval_report import (
@@ -44,6 +45,9 @@ from .report import (
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ledgercheck")
+    parser.add_argument(
+        "--version", action="version", version=f"ledgercheck {__version__}"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="run the rules and write the analysis")
     run.add_argument("data", type=Path, help="folder with the CSV tables")
