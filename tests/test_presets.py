@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from ledgercheck import cli
-from ledgercheck.presets import read_qbo
+from ledgercheck.presets import read_qbo, read_xero
 
 QBO = Path(__file__).parent / "fixtures" / "exports" / "qbo"
 
@@ -125,3 +125,45 @@ def test_cli_flag_rules(tmp_path: Path, capsys) -> None:  # type: ignore[no-unty
         == 2
     )
     assert "folder not found" in capsys.readouterr().err
+
+
+XERO = Path(__file__).parent / "fixtures" / "exports" / "xero"
+
+
+def test_xero_reads_day_first_tables() -> None:
+    ledger = read_xero(XERO, "day_first")
+    assert ledger.journal_lines is not None
+    assert ledger.payments is not None
+    assert [x.je_id for x in ledger.journal_lines[:2]] == ["Manual Journal MJ-1"] * 2
+    assert ledger.journal_lines[0].debit_cents == 200000
+    assert ledger.journal_lines[4].posting_date.isoformat() == "2025-03-08"
+    assert len({x.je_id for x in ledger.journal_lines}) == 3
+    ids = [p.invoice_id for p in ledger.payments]
+    assert ids[0] == "BILL-5"
+    assert ids[-1] == ids[-2] == "BILL-7"
+    assert "no_approver" in ledger.unavailable
+
+
+def test_xero_run_flags_repeat_payment(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    args = ["run", str(XERO), "--from", "xero", "--date-order", "day_first"]
+    assert cli.main([*args, "--out", str(out)]) == 0
+    csv_text = (out / "items_to_check.csv").read_text("utf-8")
+    assert "duplicate_exact" in csv_text
+    assert "weekend_posting" in csv_text
+
+
+def test_xero_us_order_names_file_row_column_value() -> None:
+    with pytest.raises(ValueError, match=r"AccountTransactions.csv.*Date.*15/01/2025"):
+        read_xero(XERO, "us")
+
+
+def test_xero_missing_header(tmp_path: Path) -> None:
+    (tmp_path / "Payments.csv").write_text("Date,Amount\n01/02/2025,5\n", "utf-8")
+    with pytest.raises(ValueError, match="Payments.csv: no header row"):
+        read_xero(tmp_path, "us")
+
+
+def test_xero_no_files(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="no Xero files found"):
+        read_xero(tmp_path, "us")

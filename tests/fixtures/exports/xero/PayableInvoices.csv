@@ -1,0 +1,8 @@
+Payable Invoice Detail
+Synthetic Co (synthetic data)
+
+Invoice Date,Invoice Number,Contact,Gross
+10/01/2025,INV-1001,Acme Supply,"1,500.00"
+25/01/2025,INV-1002,Bright Print,320.00
+03/02/2025,INV-1001A,Acme Supply,"1,500.00"
+Total,,,"3,320.00"

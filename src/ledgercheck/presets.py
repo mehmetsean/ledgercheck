@@ -25,6 +25,15 @@ QBO_UNAVAILABLE = {
     "rare_poster": "the QuickBooks Journal report has no user column",
     "period_mismatch": "the QuickBooks Journal report has no period column",
 }
+XERO_FILES = ("AccountTransactions.csv", "PayableInvoices.csv", "Payments.csv")
+XERO_JOURNAL = ("Date", "Source", "Reference", "Account", "Debit", "Credit")
+XERO_BILLS = ("Invoice Date", "Invoice Number", "Contact", "Gross")
+XERO_PAYMENTS = ("Date", "Reference", "Contact", "Amount")
+XERO_UNAVAILABLE = {
+    "no_approver": "the Xero Account Transactions report has no approver column",
+    "rare_poster": "the Xero Account Transactions report has no user column",
+    "period_mismatch": "the Xero Account Transactions report has no period column",
+}
 
 
 def _open_table(
@@ -81,8 +90,12 @@ def _open_table(
 
 
 def _qbo_journal(
-    rows: list[tuple[int, dict[str, str]]], name: str, order: str
+    rows: list[tuple[int, dict[str, str]]],
+    name: str,
+    order: str,
+    cols: tuple[str, ...] = QBO_JOURNAL,
 ) -> tuple[JournalLine, ...]:
+    c_date, c_kind, c_num, c_acct, c_debit, c_credit = cols
     lines: list[JournalLine] = []
     key = ("", "", "")
     je_id = ""
@@ -90,15 +103,15 @@ def _qbo_journal(
     when = date.min
     kind = number = ""
     for line, row in rows:
-        text = row["Date"]
+        text = row[c_date]
         if text:
-            when = _parse_date(text, "", name, line, "Date", order)
-            kind = row["Transaction Type"]
-            number = row["Num"]
+            when = _parse_date(text, "", name, line, c_date, order)
+            kind = row[c_kind]
+            number = row[c_num]
         elif not lines:
-            raise _fail(name, line, "Date", "no date on the first line")
-        debit = _parse_money(row["Debit"], "flexible", name, line, "Debit", True)
-        credit = _parse_money(row["Credit"], "flexible", name, line, "Credit", True)
+            raise _fail(name, line, c_date, "no date on the first line")
+        debit = _parse_money(row[c_debit], "flexible", name, line, c_debit, True)
+        credit = _parse_money(row[c_credit], "flexible", name, line, c_credit, True)
         new_key = (when.isoformat(), kind, number)
         balanced = debit_sum == credit_sum and debit_sum > 0
         if text and (new_key != key or balanced):
@@ -113,22 +126,26 @@ def _qbo_journal(
         lines.append(
             JournalLine(
                 f"L{line}", je_id, when, when.strftime("%Y-%m"),
-                row["Account"], debit, credit, kind, "", "",
+                row[c_acct], debit, credit, kind, "", "",
             )
         )  # fmt: skip
     return tuple(lines)
 
 
 def _qbo_bills(
-    rows: list[tuple[int, dict[str, str]]], name: str, order: str
+    rows: list[tuple[int, dict[str, str]]],
+    name: str,
+    order: str,
+    cols: tuple[str, ...] = QBO_BILLS,
 ) -> list[tuple[int, str, str, date, int]]:
+    c_date, c_num, c_vendor, c_amount = cols
     out = []
     for line, row in rows:
-        when = _parse_date(row["Date"], "", name, line, "Date", order)
-        money = _parse_money(row["Amount"], "flexible", name, line, "Amount", False)
-        if not row["Vendor"]:
-            raise _fail(name, line, "Vendor", "no vendor name")
-        out.append((line, row["Vendor"], row["Num"], when, money))
+        when = _parse_date(row[c_date], "", name, line, c_date, order)
+        money = _parse_money(row[c_amount], "flexible", name, line, c_amount, False)
+        if not row[c_vendor]:
+            raise _fail(name, line, c_vendor, "no vendor name")
+        out.append((line, row[c_vendor], row[c_num], when, money))
     return out
 
 
@@ -158,26 +175,34 @@ def _link_payments(
     return tuple(sorted(out, key=lambda p: (p.payment_date, p.payment_id)))
 
 
-def read_qbo(folder: Path, order: str) -> Ledger:
+def _read(
+    folder: Path,
+    order: str,
+    label: str,
+    files: tuple[str, ...],
+    layouts: tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]],
+    unavailable: dict[str, str],
+) -> Ledger:
     budget = _Budget()
-    jfile, bfile, pfile = QBO_FILES
-    jrows = _open_table(folder, jfile, QBO_JOURNAL, budget)
-    brows = _open_table(folder, bfile, QBO_BILLS, budget)
-    prows = _open_table(folder, pfile, QBO_BILLS, budget)
+    jfile, bfile, pfile = files
+    jcols, bcols, pcols = layouts
+    jrows = _open_table(folder, jfile, jcols, budget)
+    brows = _open_table(folder, bfile, bcols, budget)
+    prows = _open_table(folder, pfile, pcols, budget)
     if jrows is None and brows is None and prows is None:
         raise ValueError(
-            f"no QuickBooks files found in {plain(str(folder))}, "
-            f"expected {', '.join(QBO_FILES)}"
+            f"no {label} files found in {plain(str(folder))}, "
+            f"expected {', '.join(files)}"
         )
-    journal = None if jrows is None else _qbo_journal(jrows, jfile, order)
+    journal = None if jrows is None else _qbo_journal(jrows, jfile, order, jcols)
     bills = None
     if brows is not None:
-        raw = _qbo_bills(brows, bfile, order)
+        raw = _qbo_bills(brows, bfile, order, bcols)
         bills = [Invoice(f"BILL-{n}", v, num, d, m) for n, v, num, d, m in raw]
     paid = None
     names: set[str] = {b.vendor_id for b in bills or ()}
     if prows is not None:
-        raw_pay = _qbo_bills(prows, pfile, order)
+        raw_pay = _qbo_bills(prows, pfile, order, pcols)
         paid = _link_payments(bills or [], raw_pay)
         names |= {p.vendor_id for p in paid}
     vendors = (
@@ -190,8 +215,18 @@ def read_qbo(folder: Path, order: str) -> Ledger:
         invoices=None if bills is None else tuple(bills),
         payments=paid,
         vendors=vendors,
-        unavailable=dict(QBO_UNAVAILABLE) if journal is not None else {},
+        unavailable=dict(unavailable) if journal is not None else {},
     )
 
 
-PRESETS: dict[str, Callable[[Path, str], Ledger]] = {"qbo": read_qbo}
+def read_qbo(folder: Path, order: str) -> Ledger:
+    layouts = (QBO_JOURNAL, QBO_BILLS, QBO_BILLS)
+    return _read(folder, order, "QuickBooks", QBO_FILES, layouts, QBO_UNAVAILABLE)
+
+
+def read_xero(folder: Path, order: str) -> Ledger:
+    layouts = (XERO_JOURNAL, XERO_BILLS, XERO_PAYMENTS)
+    return _read(folder, order, "Xero", XERO_FILES, layouts, XERO_UNAVAILABLE)
+
+
+PRESETS: dict[str, Callable[[Path, str], Ledger]] = {"qbo": read_qbo, "xero": read_xero}

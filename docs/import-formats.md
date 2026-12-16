@@ -27,3 +27,25 @@ How the tables are built:
 - The Journal report has no user, approver or period column. The rules no_approver, rare_poster and period_mismatch are skipped, and the analysis says so.
 - A bill payment is tied to a bill of the same vendor and amount dated on or before it, because the exports carry no link between them. A payment with no unused bill left reuses the latest match, so a second payment of one bill shows up as a repeat. A payment with no matching bill is still checked for near duplicates against other payments.
 - The Transaction Detail by Account report is not read yet. It has one signed Amount column and group headings, and its layout is not confirmed.
+
+## Xero (`--from xero`)
+
+Put the exports in one folder with these file names. Export each report to CSV, or save the Excel export as CSV. Run the reports without grouping, so every row is one line with a date. Use `--date-order day_first` if your Xero uses day/month/year dates, which is the default for most regions outside the United States.
+
+| File | Report in Xero | Columns read |
+|---|---|---|
+| AccountTransactions.csv | Account Transactions, all accounts, with the Account column | Date, Source, Reference, Account, Debit, Credit |
+| PayableInvoices.csv | Payable Invoice Detail | Invoice Date, Invoice Number, Contact, Gross |
+| Payments.csv | A list of bill payments with one row per payment | Date, Reference, Contact, Amount |
+
+All three files are optional, but at least one must be present. Title lines above the header row and a Total row at the end are skipped. Other columns, such as Description, are not read.
+
+Sources, read on 2026-12-16:
+- Account Transactions: Xero's help pages could not be read by the tool used for this work (they load with a script). The column names Date, Source, Description, Reference, Debit and Credit come from user posts on https://community.xero.com/business/discussion/4393287. The Account column and the exact export headers are not confirmed.
+- Payable Invoice Detail: user posts at https://productideas.xero.com/forums/967133-reports-tax/suggestions/45486706-payable-invoice-detail-report-total-invoices-pay name the optional columns Due Date, Description, Gross, Tax and Net, and grouping by Contact. The headers Invoice Date, Invoice Number, Contact and Gross are not confirmed.
+- Payments.csv: no Xero page names a payments export with these columns. The headers Date, Reference, Contact and Amount are not confirmed. Rename the columns of your export to these four.
+
+How the tables are built:
+- The entry id is the Source and the Reference, for example "Manual Journal MJ-1". An entry ends when its debits equal its credits.
+- The Account Transactions report has no user, approver or period column. The rules no_approver, rare_poster and period_mismatch are skipped, and the analysis says so.
+- A payment is tied to a bill of the same contact and amount dated on or before it, the same way as for QuickBooks Online.

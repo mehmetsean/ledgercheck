@@ -62,6 +62,12 @@ ledgercheck run tests/fixtures/exports/qbo --from qbo --out results-qbo
 
 Add `--date-order day_first` if your dates read day/month/year. This preset has no user, approver or period columns, so three rules are skipped and the analysis says which.
 
+For Xero, put AccountTransactions.csv, PayableInvoices.csv and Payments.csv in one folder and use the xero preset. A synthetic example with day/month/year dates is in tests/fixtures/exports/xero.
+
+```
+ledgercheck run tests/fixtures/exports/xero --from xero --date-order day_first --out results-xero
+```
+
 The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis has a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
 
 ## Rules
