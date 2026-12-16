@@ -80,6 +80,12 @@ For Sage Intacct, export a General Ledger Detail custom report and two bill repo
 ledgercheck run tests/fixtures/exports/intacct --from intacct --out results-intacct
 ```
 
+For Business Central, export the G/L Entries page and two Vendor Ledger Entries lists to CSV as Journal.csv, Bills.csv and BillPayments.csv and use the bc preset. The columns are in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/bc.
+
+```
+ledgercheck run tests/fixtures/exports/bc --from bc --out results-bc
+```
+
 The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis has a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
 
 ## Rules

@@ -58,6 +58,22 @@ INTACCT_UNAVAILABLE = {
     "rare_poster": "the Sage Intacct journal report has no user column",
     "period_mismatch": "the Sage Intacct journal report has no period column",
 }
+BC_FILES = ("Journal.csv", "Bills.csv", "BillPayments.csv")
+BC_JOURNAL = (
+    "Posting Date",
+    "Document Type",
+    "Document No.",
+    "G/L Account Name",
+    "Debit Amount",
+    "Credit Amount",
+)
+BC_BILLS = ("Posting Date", "External Document No.", "Vendor Name", "Amount")
+BC_PAYMENTS = ("Posting Date", "Document No.", "Vendor Name", "Amount")
+BC_UNAVAILABLE = {
+    "no_approver": "the Business Central G/L Entries export has no approver column",
+    "rare_poster": "the Business Central G/L Entries export has no user column",
+    "period_mismatch": "the Business Central G/L Entries export has no period column",
+}
 
 
 def _open_table(
@@ -142,7 +158,7 @@ def _qbo_journal(
             key = new_key
             debit_sum = credit_sum = 0
             if number:
-                je_id = f"{kind} {number}"
+                je_id = f"{kind} {number}".strip()
             else:
                 je_id = f"{kind} {when.isoformat()} (line {line})"
         debit_sum += debit
@@ -161,6 +177,7 @@ def _qbo_bills(
     name: str,
     order: str,
     cols: tuple[str, ...] = QBO_BILLS,
+    absolute: bool = False,
 ) -> list[tuple[int, str, str, date, int]]:
     c_date, c_num, c_vendor, c_amount = cols
     out = []
@@ -169,6 +186,8 @@ def _qbo_bills(
         money = _parse_money(row[c_amount], "flexible", name, line, c_amount, False)
         if not row[c_vendor]:
             raise _fail(name, line, c_vendor, "no vendor name")
+        if absolute:
+            money = abs(money)
         out.append((line, row[c_vendor], row[c_num], when, money))
     return out
 
@@ -206,6 +225,7 @@ def _read(
     files: tuple[str, ...],
     layouts: tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]],
     unavailable: dict[str, str],
+    absolute: bool = False,
 ) -> Ledger:
     budget = _Budget()
     jfile, bfile, pfile = files
@@ -221,12 +241,12 @@ def _read(
     journal = None if jrows is None else _qbo_journal(jrows, jfile, order, jcols)
     bills = None
     if brows is not None:
-        raw = _qbo_bills(brows, bfile, order, bcols)
+        raw = _qbo_bills(brows, bfile, order, bcols, absolute)
         bills = [Invoice(f"BILL-{n}", v, num, d, m) for n, v, num, d, m in raw]
     paid = None
     names: set[str] = {b.vendor_id for b in bills or ()}
     if prows is not None:
-        raw_pay = _qbo_bills(prows, pfile, order, pcols)
+        raw_pay = _qbo_bills(prows, pfile, order, pcols, absolute)
         paid = _link_payments(bills or [], raw_pay)
         names |= {p.vendor_id for p in paid}
     vendors = (
@@ -265,9 +285,17 @@ def read_intacct(folder: Path, order: str) -> Ledger:
     )
 
 
+def read_bc(folder: Path, order: str) -> Ledger:
+    layouts = (BC_JOURNAL, BC_BILLS, BC_PAYMENTS)
+    return _read(
+        folder, order, "Business Central", BC_FILES, layouts, BC_UNAVAILABLE, True
+    )
+
+
 PRESETS: dict[str, Callable[[Path, str], Ledger]] = {
     "qbo": read_qbo,
     "xero": read_xero,
     "netsuite": read_netsuite,
     "intacct": read_intacct,
+    "bc": read_bc,
 }

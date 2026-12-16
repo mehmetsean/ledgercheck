@@ -3,7 +3,13 @@ from pathlib import Path
 import pytest
 
 from ledgercheck import cli
-from ledgercheck.presets import read_intacct, read_netsuite, read_qbo, read_xero
+from ledgercheck.presets import (
+    read_bc,
+    read_intacct,
+    read_netsuite,
+    read_qbo,
+    read_xero,
+)
 
 QBO = Path(__file__).parent / "fixtures" / "exports" / "qbo"
 
@@ -229,3 +235,35 @@ def test_intacct_bad_amount_and_no_files(tmp_path: Path) -> None:
     (tmp_path / "Bills.csv").write_text(head + "01/02/2025,B1,Acme,5x\n", "utf-8")
     with pytest.raises(ValueError, match=r"Bills.csv: line 2: column Amount"):
         read_intacct(tmp_path, "us")
+
+
+BC = Path(__file__).parent / "fixtures" / "exports" / "bc"
+
+
+def test_bc_reads_tables() -> None:
+    ledger = read_bc(BC, "us")
+    assert ledger.journal_lines is not None
+    assert ledger.invoices is not None
+    assert ledger.payments is not None
+    assert [x.je_id for x in ledger.journal_lines[:2]] == ["GJ-1"] * 2
+    assert ledger.invoices[0].amount_cents == 150000
+    ids = [p.invoice_id for p in ledger.payments]
+    assert ids[-1] == ids[-2] == "BILL-4"
+    assert "no_approver" in ledger.unavailable
+
+
+def test_bc_run_flags_repeat_payment(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    assert cli.main(["run", str(BC), "--from", "bc", "--out", str(out)]) == 0
+    csv_text = (out / "items_to_check.csv").read_text("utf-8")
+    assert "duplicate_exact" in csv_text
+    assert "weekend_posting" in csv_text
+
+
+def test_bc_bad_amount_and_no_files(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="no Business Central files found"):
+        read_bc(tmp_path, "us")
+    head = "Posting Date,External Document No.,Vendor Name,Amount\n"
+    (tmp_path / "Bills.csv").write_text(head + "01/02/2025,B1,Acme,5x\n", "utf-8")
+    with pytest.raises(ValueError, match=r"Bills.csv: line 2: column Amount"):
+        read_bc(tmp_path, "us")

@@ -90,3 +90,25 @@ How the tables are built:
 - The entry id is the Journal and the Document number, for example "GJ JE-1". An entry ends when its debits equal its credits.
 - A custom report has no approver, user or period column unless you add one. The rules no_approver, rare_poster and period_mismatch are skipped, and the analysis says so.
 - A payment is tied to a bill of the same vendor name and amount dated on or before it, the same way as for QuickBooks Online.
+
+## Microsoft Dynamics 365 Business Central (`--from bc`)
+
+This layout is a recommended one. The column captions are not confirmed against Business Central help pages or a real account. Open the pages below, add the columns shown with exactly these captions (personalize the page if a column is hidden), and use Export to Excel, then save as CSV. Dates are read as month/day/year unless you pass `--date-order day_first`.
+
+| File | Page | Columns read |
+|---|---|---|
+| Journal.csv | G/L Entries | Posting Date, Document Type, Document No., G/L Account Name, Debit Amount, Credit Amount |
+| Bills.csv | Vendor Ledger Entries, filtered to Document Type Invoice | Posting Date, External Document No., Vendor Name, Amount |
+| BillPayments.csv | Vendor Ledger Entries, filtered to Document Type Payment | Posting Date, Document No., Vendor Name, Amount |
+
+All three files are optional, but at least one must be present. Title lines above the header row and a Total row at the end are skipped. Other columns are not read.
+
+Sources, read on 2026-12-16:
+- The Business Central API reference for the general ledger entry lists the fields postingDate, documentNumber, debitAmount and creditAmount, https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/api-reference/v2.0/resources/dynamics_generalledgerentry. These are API field names, not the captions on the page, so every caption above is not confirmed.
+- The Business Central help pages for the G/L Entries and Vendor Ledger Entries pages could not be read (HTTP 404 on the addresses tried). Set the captions in your export to the names above.
+
+How the tables are built:
+- The entry id is the Document Type and the Document No., or the Document No. alone when the type is blank, for example "GJ-1". An entry ends when its debits equal its credits.
+- Business Central shows invoices as negative amounts in the vendor ledger. The Amount of bills and payments is read as a positive number, so the sign does not matter.
+- A G/L Entries export has no approver, user or period column unless you add one. The rules no_approver, rare_poster and period_mismatch are skipped, and the analysis says so.
+- A payment is tied to a bill of the same vendor name and amount dated on or before it, the same way as for QuickBooks Online.
