@@ -1,20 +1,18 @@
 # Handover
 
 ## Last state
-Import presets exist. `ledgercheck run DATA --from qbo|xero|netsuite|intacct|bc` reads QuickBooks Online, Xero, NetSuite, Sage Intacct and Business Central exports. Branch lanel1/bc-preset, checks pass.
+Client profile exists. `ledgercheck run DATA --profile client` (or `"profile": "client"` in settings) uses the client settings. Branch lanel1/client-profile, checks pass.
 
 ## Done
-- Flexible amounts and numeric dates in column maps.
-- Preset framework in src/ledgercheck/presets.py, `--from` and `--date-order` flags.
-- QuickBooks Online preset, synthetic fixtures, docs/import-formats.md, README example.
-- Xero preset (shared reader in presets.py), fixtures, docs entry, README example. Xero headers are not confirmed.
-- NetSuite preset (recommended saved search layout), fixtures, docs entry, README example.
-- Sage Intacct preset (recommended layout, headers not confirmed), fixtures, docs entry, README example.
-- Business Central preset (recommended layout, captions not confirmed, amounts read as positive), fixtures, docs entry, README example.
+- Import presets for QuickBooks Online, Xero, NetSuite, Sage Intacct, Business Central, with an optional xlsx extra.
+- Money first report order.
+- Client profile: PROFILES in models.py, rare_skip_prefixes setting, `--profile` flag, evaluation and README numbers block show both profiles, browser demo defaults to client with a switch.
 
 ## Open, in order
-1. Optional xlsx extra (openpyxl) for all presets.
-2. Money first report order, client profile, branded report, README first screen, guide and FAQ, release 0.2.0.
+1. Branded report and PDF (L1.4).
+2. README first screen (L1.5).
+3. Guide, FAQ and comparison (L1.6).
+4. Release 0.2.0 (L1.7).
 
 ## Next step
-Add the xlsx extra: read .xlsx in _open_table when openpyxl is installed.
+L1.4: rebuild analysis.html in the report look with a one-page summary and print CSS. The browser check (tests_browser) was not run in this block.

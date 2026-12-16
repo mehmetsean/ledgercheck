@@ -27,6 +27,13 @@
 <label class="choice"><input type="radio" name="mode" id="mode-synthetic" value="synthetic" checked> Synthetic data</label>
 <label class="choice"><input type="radio" name="mode" id="mode-files" value="files"> Your files</label>
 </fieldset>
+<div class="field">
+<label for="profile">Settings</label>
+<select id="profile" autocomplete="off">
+<option value="client" selected>Client profile</option>
+<option value="research">Research defaults</option>
+</select>
+</div>
 
 <form id="synthetic-form">
 <p class="note wide">The data is synthetic data from synthbiz, not real company data. Its amounts are uniform draws, so a Benford misfit on them means nothing. Precision and recall are scored against the labels synthbiz plants, and they do not predict results on real books.</p>

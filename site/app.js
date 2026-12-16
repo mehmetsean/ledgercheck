@@ -293,7 +293,7 @@ async function runSynthetic(event) {
   setStatus("Running. The page can pause for a few seconds on a large run.");
   await pause();
   try {
-    const args = [Number($("seed").value), Number($("months").value), $("size").value, Number($("rate").value)];
+    const args = [Number($("seed").value), Number($("months").value), $("size").value, Number($("rate").value), $("profile").value];
     const data = toData(demo.run_synthetic(...args));
     render(data);
     setStatus("Done. " + whole.format(data.items.filter((i) => i.mark !== "miss").length) + " items to check, " + data.info.labels + " planted labels.");
@@ -440,7 +440,7 @@ async function runFiles(event) {
     await pause();
     await writeFiles();
     proxy = pyodide.toPy(tables);
-    const out = demo.run_files(INPUT, proxy, $("date-format").value, $("amounts").value);
+    const out = demo.run_files(INPUT, proxy, $("date-format").value, $("amounts").value, $("profile").value);
     const data = toData(out);
     render(data);
     setStatus("Done. " + whole.format(data.items.length) + " items to check.");

@@ -182,12 +182,13 @@ def _rare_posters(
         by_type[first.source_type] += 1
         by_user[(first.source_type, first.created_by)] += 1
     skip = frozenset(settings.rare_skip_users)
+    prefixes = settings.rare_skip_prefixes
     out: list[Flag] = []
     for je_id, group in entries.items():
         source, user = group[0].source_type, group[0].created_by
         total = by_type[source]
         count = by_user[(source, user)]
-        if user == "" or user in skip:
+        if user == "" or user in skip or user.startswith(prefixes):
             continue
         if total < settings.rare_min_entries:
             continue

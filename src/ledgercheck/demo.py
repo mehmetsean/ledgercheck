@@ -24,7 +24,7 @@ from .evaluate import (
     score,
 )
 from .io import SPECS, plain, read_folder
-from .models import Flag, Ledger, Settings
+from .models import PROFILES, Flag, Ledger, Settings
 from .report import DISCLAIMER, NOTICE, benford_head, csv_text
 
 MAX_MONTHS = 24
@@ -45,6 +45,12 @@ def _check_inputs(seed: object, months: object, size: object, rate: object) -> N
         raise ValueError(f"rate: use a number from 0 to {MAX_RATE}")
     if not 0 <= rate <= MAX_RATE:
         raise ValueError(f"rate: use a number from 0 to {MAX_RATE}")
+
+
+def _profile(profile: object) -> Settings:
+    if not isinstance(profile, str) or profile not in PROFILES:
+        raise ValueError("profile: use research or client")
+    return PROFILES[profile]
 
 
 def _benford_dict(b: BenfordResult) -> Result:
@@ -126,9 +132,12 @@ def _rule_rows(scores: Scores) -> list[Result]:
     return rows
 
 
-def run_synthetic(seed: int, months: int, size: str, rate: float) -> Result:
+def run_synthetic(
+    seed: int, months: int, size: str, rate: float, profile: str = "client"
+) -> Result:
     """Make synthbiz data, run the rules and score them against its labels."""
     _check_inputs(seed, months, size, rate)
+    settings = _profile(profile)
     try:
         from synthbiz.generate import Params, generate
         from synthbiz.io import write_dataset
@@ -140,7 +149,7 @@ def run_synthetic(seed: int, months: int, size: str, rate: float) -> Result:
         write_dataset(generate(params), folder)
         ledger = read_folder(folder)
         labels = read_labels(folder)
-    result = analyze(ledger, Settings())
+    result = analyze(ledger, settings)
     scores = score(result.flags, labels, ledger, DEFAULT_COSTS)
     out = _common(result, "synthetic")
     out["info"] = {
@@ -148,6 +157,7 @@ def run_synthetic(seed: int, months: int, size: str, rate: float) -> Result:
         "months": months,
         "size": size,
         "rate": float(rate),
+        "profile": profile,
         "labels": len(labels),
     }
     out["rules"] = _rule_rows(scores)
@@ -214,10 +224,12 @@ def run_files(
     tables: dict[str, dict[str, Any]],
     date_format: str = "%Y-%m-%d",
     amounts: str = "cents",
+    profile: str = "client",
 ) -> Result:
     """Run the rules on CSV files already written to folder."""
     if not tables:
         raise ValueError("Choose a file for at least one table, then run again.")
+    settings = _profile(profile)
     text = _column_map_json(tables, date_format, amounts)
     with tempfile.TemporaryDirectory() as tmp:
         map_path = Path(tmp) / "column_map.json"
@@ -227,7 +239,7 @@ def run_files(
         if not (Path(folder) / spec["file"]).is_file():
             raise ValueError(f"{plain(str(spec['file']))}: file not found")
     ledger = read_folder(Path(folder), cmap)
-    result = analyze(ledger, Settings())
+    result = analyze(ledger, settings)
     out = _common(result, "files")
     out["items"] = [_item(f, "to_check") for f in result.flags]
     return out

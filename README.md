@@ -104,7 +104,7 @@ The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. Th
 | entry_number_gap | A missing number in the journal entry id sequence. Not scored. |
 | benford_first_digit | A first digit table for one amount field, printed with a status line (weak_sample, not_applicable or ok). Not scored. |
 
-The approval limit, the round step, the windows and the thresholds are settings. Pass a JSON file with `--settings`. If the data folder has a synthbiz `manifest.json` with `approval_limit_cents`, `run` and `evaluate` use that value as the approval limit. A value in the settings file wins over the manifest, and without a manifest the default of 500,000 cents applies. `rare_skip_users` in the settings file is a list of user ids that rare_poster never flags, for system or batch users. It is empty by default, so the measured numbers do not change. Their entries still count toward the source type total. `close_window_days` is a number from 0 to 31. An entry posted on that day of the month or earlier, with the previous month as its period, is normal close activity and period_mismatch skips it. It is 0 by default, so the measured numbers do not change. `recurring_min_count` under `duplicates` is 0 (off) or at least 2. With 3, duplicate_fuzzy skips pairs inside a regular series of same-vendor, same-amount payments, such as a weekly fixed invoice. `sequence_max_step` under `duplicates` is 0 (off) or the largest invoice number step to skip. With 2, duplicate_fuzzy skips INV-1001 and INV-1002 style pairs. `round_recurring_min_months` is 0 (off) or at least 2. With 4, round_amount skips round entries with the same debit accounts and total in at least 4 different months, such as the monthly rent accrual. See the Limits section below. A JSON column map (`--column-map`) lets you read an export that does not use synthbiz column names. In the column map, `"amounts": "flexible"` reads dollar amounts written as `$1,234.50`, `USD 1,234.50`, `(1,234.50)` or `1,234.50-`, and `"date_order": "us"` or `"day_first"` reads dates such as `3/5/2025`. The default stays strict.
+The approval limit, the round step, the windows and the thresholds are settings. Pass a JSON file with `--settings`. If the data folder has a synthbiz `manifest.json` with `approval_limit_cents`, `run` and `evaluate` use that value as the approval limit. A value in the settings file wins over the manifest, and without a manifest the default of 500,000 cents applies. `--profile client` (or `"profile": "client"` in the settings file) starts from the client settings: `sequence_max_step` 2, `recurring_min_count` 3, `close_window_days` 3, `round_recurring_min_months` 4, and `rare_skip_prefixes` set to `SYSTEM_`, which keeps rare_poster from flagging user ids that start with it. Any other value in your settings file replaces the profile value. The default profile is `research`, which keeps every setting at its default, so the measured numbers do not change. The numbers block shows both profiles side by side and how many items the seed 42 demo run lists under each. The values were picked on synthetic data. The browser demo uses the client profile by default and can switch back. `rare_skip_users` in the settings file is a list of user ids that rare_poster never flags, for system or batch users. It is empty by default, so the measured numbers do not change. Their entries still count toward the source type total. `close_window_days` is a number from 0 to 31. An entry posted on that day of the month or earlier, with the previous month as its period, is normal close activity and period_mismatch skips it. It is 0 by default, so the measured numbers do not change. `recurring_min_count` under `duplicates` is 0 (off) or at least 2. With 3, duplicate_fuzzy skips pairs inside a regular series of same-vendor, same-amount payments, such as a weekly fixed invoice. `sequence_max_step` under `duplicates` is 0 (off) or the largest invoice number step to skip. With 2, duplicate_fuzzy skips INV-1001 and INV-1002 style pairs. `round_recurring_min_months` is 0 (off) or at least 2. With 4, round_amount skips round entries with the same debit accounts and total in at least 4 different months, such as the monthly rent accrual. See the Limits section below. A JSON column map (`--column-map`) lets you read an export that does not use synthbiz column names. In the column map, `"amounts": "flexible"` reads dollar amounts written as `$1,234.50`, `USD 1,234.50`, `(1,234.50)` or `1,234.50-`, and `"date_order": "us"` or `"day_first"` reads dates such as `3/5/2025`. The default stays strict.
 
 ## Check the numbers
 
@@ -204,6 +204,26 @@ rare_poster has recall 0.9295 at rare_share 0.05. Tuning kept rare_share 0.05, s
 duplicate_fuzzy at invoice_threshold 0.8 has recall 0.8547. At invoice_threshold 0.6 it has recall 1.0000.
 
 typo_duplicate_payment: 549 of 780 labeled payments are flagged by a scored rule at the run defaults, recall 0.7038 (95 percent interval 0.6744 to 0.7321).
+
+### Client profile and research defaults
+
+Same data and report seeds as the rates above. The research columns are the run defaults. The client columns use `--profile client`.
+
+The client profile sets sequence_max_step 2, recurring_min_count 3, close_window_days 3, round_recurring_min_months 4 and skips rare posters whose id starts with SYSTEM_. These values were picked on synthetic data, so the gain may be smaller on real books.
+
+| Rule | Research flags | Research precision | Research recall | Client flags | Client precision | Client recall |
+| --- | --- | --- | --- | --- | --- | --- |
+| duplicate_exact | 810 | 1.0000 | 1.0000 | 810 | 1.0000 | 1.0000 |
+| duplicate_fuzzy | 2647 | 0.5134 | 0.8547 | 1359 | 1.0000 | 0.8547 |
+| holiday_posting | 1110 | 0.7027 | 1.0000 | 1110 | 0.7027 | 1.0000 |
+| no_approver | 2190 | 0.3562 | 1.0000 | 2190 | 0.3562 | 1.0000 |
+| period_mismatch | 1440 | 0.5417 | 1.0000 | 1005 | 0.7761 | 1.0000 |
+| rare_poster | 875 | 0.8286 | 0.9295 | 875 | 0.8286 | 0.9295 |
+| round_amount | 1859 | 0.4196 | 1.0000 | 800 | 0.9625 | 0.9872 |
+| split_under_limit | 1800 | 0.4319 | 1.0000 | 1800 | 0.4319 | 1.0000 |
+| weekend_posting | 1260 | 0.6190 | 1.0000 | 1260 | 0.6190 | 1.0000 |
+
+The browser demo with its default inputs (seed 42, 12 months, size small, planted rate 0.1) lists 201 items to check under the research defaults and 117 items to check under the client profile.
 
 ### Clean ledger
 

@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows Keep a Changelog.
 
 ### Added
 
+- The client profile: `--profile client` or `"profile": "client"` in the settings file sets sequence_max_step 2, recurring_min_count 3, close_window_days 3, round_recurring_min_months 4 and the new rare_skip_prefixes setting to SYSTEM_. The default stays the research profile, so no measured number changes. The evaluation, measured.json and the README numbers block show both profiles. The browser demo uses the client profile by default and can switch back.
+- The rare_skip_prefixes setting: rare_poster never flags a user id that starts with one of the listed texts.
 - docs/SUMMARY.md (a short overview of the project).
 - The round_recurring_min_months setting: round entries with the same debit accounts and total in at least that many different months, such as the monthly rent accrual, are not flagged by round_amount. The default is 0 (off), so no measured number changes. On synthetic data (large, 12 months, rate 0.1, seeds 101-130), round_amount precision goes from 0.4196 to 0.9625 at 4 and recall goes from 1.0000 to 0.9872. See docs/adr/0018-round-amount-recurring-series-skip.md.
 - scripts/measure_round_series.py, which scores round_amount for several series minimums.

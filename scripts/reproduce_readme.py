@@ -18,6 +18,8 @@ from typing import Any
 from synthbiz.cli import main as synthbiz_main
 
 from ledgercheck.cli import main as ledgercheck_main
+from ledgercheck.demo import run_synthetic
+from ledgercheck.measured import client_head, client_lines, client_rows
 
 START = "<!-- numbers:start -->"
 END = "<!-- numbers:end -->"
@@ -136,6 +138,39 @@ def measured_lines() -> list[str]:
     return lines
 
 
+def table_lines(head: list[str], rows: list[list[str]]) -> list[str]:
+    lines = [
+        "| " + " | ".join(head) + " |",
+        "| " + " | ".join("---" for _ in head) + " |",
+    ]
+    return lines + ["| " + " | ".join(row) + " |" for row in rows]
+
+
+def to_check(result: dict[str, Any]) -> int:
+    return sum(1 for item in result["items"] if item["mark"] != "miss")
+
+
+def profile_lines() -> list[str]:
+    data = json.loads(MEASURED.read_text("utf-8"))
+    demo = (42, 12, "small", 0.1)
+    research = to_check(run_synthetic(*demo, "research"))
+    client = to_check(run_synthetic(*demo, "client"))
+    return [
+        "### Client profile and research defaults",
+        "",
+        "Same data and report seeds as the rates above. The research columns are the "
+        "run defaults. The client columns use `--profile client`.",
+        "",
+        *client_lines(data),
+        "",
+        *table_lines(client_head(), client_rows(data)),
+        "",
+        "The browser demo with its default inputs (seed 42, 12 months, size small, "
+        f"planted rate 0.1) lists {research} items to check under the research "
+        f"defaults and {client} items to check under the client profile.",
+    ]
+
+
 def run_clean() -> Counter[str]:
     with tempfile.TemporaryDirectory() as tmp:
         data = Path(tmp) / "clean"
@@ -214,7 +249,13 @@ def example_lines() -> list[str]:
 
 
 def build_block() -> str:
-    parts = [measured_lines(), clean_lines(), benchmark_lines(), example_lines()]
+    parts = [
+        measured_lines(),
+        profile_lines(),
+        clean_lines(),
+        benchmark_lines(),
+        example_lines(),
+    ]
     return "\n\n".join("\n".join(p) for p in parts)
 
 

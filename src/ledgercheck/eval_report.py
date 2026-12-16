@@ -6,6 +6,7 @@ from typing import Any
 
 from .evaluate import (
     BOOTSTRAP_SEED,
+    CLIENT_SETTINGS,
     DRAWS,
     RULE_TYPES,
     CostTable,
@@ -22,6 +23,9 @@ from .measured import (
     METHOD,
     RATE_HEAD,
     SYNTHETIC,
+    client_head,
+    client_lines,
+    client_rows,
     entries,
     number,
     rate_rows,
@@ -108,6 +112,17 @@ def _settings_dict(s: Settings) -> dict[str, float]:
     }
 
 
+def _client_dict() -> dict[str, Any]:
+    c = CLIENT_SETTINGS
+    return {
+        "sequence_max_step": c.duplicates.sequence_max_step,
+        "recurring_min_count": c.duplicates.recurring_min_count,
+        "close_window_days": c.close_window_days,
+        "round_recurring_min_months": c.round_recurring_min_months,
+        "rare_skip_prefixes": list(c.rare_skip_prefixes),
+    }
+
+
 UNSCORED_SHOWN = 10
 
 
@@ -140,6 +155,7 @@ def metrics_dict(report: EvalReport, command: str) -> dict[str, Any]:
         "settings": {
             "defaults": _settings_dict(report.default_settings),
             "tuned": _settings_dict(report.settings),
+            "client": _client_dict(),
         },
         "grid": {
             "name_thresholds": list(g.name_thresholds),
@@ -154,6 +170,9 @@ def metrics_dict(report: EvalReport, command: str) -> dict[str, Any]:
         "rules": {k: _rule_dict(r, report) for k, r in report.rules.items()},
         "tuned_rules": {
             k: _rule_dict(r, report) for k, r in report.tuned_rules.items()
+        },
+        "client_rules": {
+            k: _rule_dict(r, report) for k, r in report.client_rules.items()
         },
         "unscored_label_types": unscored[0],
         "unscored_more": unscored[1],
@@ -268,6 +287,11 @@ def sections(doc: dict[str, Any]) -> list[tuple[str, list[str], list[list[str]]]
     return [
         ("Setup", setup_lines(doc, True), []),
         ("Precision and recall per rule (measured on synthetic data)", [], rates),
+        (
+            "Client profile compared with the research defaults",
+            client_lines(doc),
+            [client_head()] + client_rows(doc),
+        ),
         ("F1 per rule", [], [["Rule", "F1 (95% interval)"]] + _f1_rows(doc)),
         (
             "Counts per rule",

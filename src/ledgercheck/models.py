@@ -114,6 +114,8 @@ class Settings:
     rare_min_entries: 20. Source types with fewer entries are not tested.
     rare_skip_users: none. User ids that rare_poster never flags, such as system
         or batch users. Their entries still count toward the source type total.
+    rare_skip_prefixes: none. Same as rare_skip_users, for every user id that
+        starts with one of these texts, such as SYSTEM_.
     close_window_days: 0. An entry posted on this day of the month or earlier
         with the previous month as its period is normal close activity and is
         not flagged by period_mismatch. 0 turns it off. Maximum 31.
@@ -129,12 +131,24 @@ class Settings:
     rare_share: float = 0.05
     rare_min_entries: int = 20
     rare_skip_users: tuple[str, ...] = ()
+    rare_skip_prefixes: tuple[str, ...] = ()
     close_window_days: int = 0
     split_window_days: int = 7
     split_band: float = 0.3
     extra_holidays: tuple[date, ...] = ()
     us_holidays: bool = True
     duplicates: DuplicateSettings = field(default_factory=DuplicateSettings)
+
+
+PROFILES: dict[str, Settings] = {
+    "research": Settings(),
+    "client": Settings(
+        close_window_days=3,
+        round_recurring_min_months=4,
+        rare_skip_prefixes=("SYSTEM_",),
+        duplicates=DuplicateSettings(recurring_min_count=3, sequence_max_step=2),
+    ),
+}
 
 
 @dataclass(frozen=True)
