@@ -74,6 +74,12 @@ For NetSuite, save a journal search and two transaction searches as Journal.csv,
 ledgercheck run tests/fixtures/exports/netsuite --from netsuite --out results-netsuite
 ```
 
+For Sage Intacct, export a General Ledger Detail custom report and two bill reports as Journal.csv, Bills.csv and BillPayments.csv and use the intacct preset. The columns are in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/intacct.
+
+```
+ledgercheck run tests/fixtures/exports/intacct --from intacct --out results-intacct
+```
+
 The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis has a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
 
 ## Rules

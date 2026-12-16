@@ -70,3 +70,23 @@ How the tables are built:
 - The entry id is the Type and the Document Number, for example "Journal JE-1". An entry ends when its debits equal its credits.
 - A saved search has no approver, user or period column unless you add one. The rules no_approver, rare_poster and period_mismatch are skipped, and the analysis says so.
 - A payment is tied to a bill of the same name and amount dated on or before it, the same way as for QuickBooks Online.
+
+## Sage Intacct (`--from intacct`)
+
+This layout is a recommended one and is not confirmed against Sage Intacct help pages or a real account. Build three custom reports, show the columns below with exactly these labels, and export each to CSV. Dates are read as month/day/year unless you pass `--date-order day_first`.
+
+| File | Report | Columns read |
+|---|---|---|
+| Journal.csv | General Ledger Detail, one row per line | Entry date, Journal, Document number, Account, Debit, Credit |
+| Bills.csv | Accounts Payable bills | Date, Bill number, Vendor name, Amount |
+| BillPayments.csv | Accounts Payable payments | Payment date, Reference number, Vendor name, Amount |
+
+All three files are optional, but at least one must be present. Title lines above the header row and a Total row at the end are skipped. Other columns are not read.
+
+Sources, read on 2026-12-16:
+- The Sage Intacct help page for the General Ledger report could not be read (HTTP 404). A search result describes the General Ledger Detail data source (GLDETAIL) as holding journal entry detail with debit and credit amounts, https://cdn.cdata.com/help/CTN/ado/pg_SageIntacctResttable-journal.htm. Every column label above is not confirmed. Set the column labels in your report to the names above.
+
+How the tables are built:
+- The entry id is the Journal and the Document number, for example "GJ JE-1". An entry ends when its debits equal its credits.
+- A custom report has no approver, user or period column unless you add one. The rules no_approver, rare_poster and period_mismatch are skipped, and the analysis says so.
+- A payment is tied to a bill of the same vendor name and amount dated on or before it, the same way as for QuickBooks Online.

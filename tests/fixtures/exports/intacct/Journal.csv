@@ -1,0 +1,7 @@
+Entry date,Journal,Document number,Account,Debit,Credit
+01/15/2025,GJ,JE-1,Rent Expense,"2,000.00",
+01/15/2025,GJ,JE-1,Accrued Liabilities,,"2,000.00"
+02/15/2025,GJ,JE-2,Rent Expense,"2,000.00",
+02/15/2025,GJ,JE-2,Accrued Liabilities,,"2,000.00"
+03/08/2025,GJ,JE-3,Office Supplies,450.00,
+03/08/2025,GJ,JE-3,Cash,,450.00

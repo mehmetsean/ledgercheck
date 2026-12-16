@@ -42,6 +42,22 @@ NS_UNAVAILABLE = {
     "rare_poster": "the NetSuite journal saved search has no user column",
     "period_mismatch": "the NetSuite journal saved search has no period column",
 }
+INTACCT_FILES = ("Journal.csv", "Bills.csv", "BillPayments.csv")
+INTACCT_JOURNAL = (
+    "Entry date",
+    "Journal",
+    "Document number",
+    "Account",
+    "Debit",
+    "Credit",
+)
+INTACCT_BILLS = ("Date", "Bill number", "Vendor name", "Amount")
+INTACCT_PAYMENTS = ("Payment date", "Reference number", "Vendor name", "Amount")
+INTACCT_UNAVAILABLE = {
+    "no_approver": "the Sage Intacct journal report has no approver column",
+    "rare_poster": "the Sage Intacct journal report has no user column",
+    "period_mismatch": "the Sage Intacct journal report has no period column",
+}
 
 
 def _open_table(
@@ -242,8 +258,16 @@ def read_netsuite(folder: Path, order: str) -> Ledger:
     return _read(folder, order, "NetSuite", NS_FILES, layouts, NS_UNAVAILABLE)
 
 
+def read_intacct(folder: Path, order: str) -> Ledger:
+    layouts = (INTACCT_JOURNAL, INTACCT_BILLS, INTACCT_PAYMENTS)
+    return _read(
+        folder, order, "Sage Intacct", INTACCT_FILES, layouts, INTACCT_UNAVAILABLE
+    )
+
+
 PRESETS: dict[str, Callable[[Path, str], Ledger]] = {
     "qbo": read_qbo,
     "xero": read_xero,
     "netsuite": read_netsuite,
+    "intacct": read_intacct,
 }
