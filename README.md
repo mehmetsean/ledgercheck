@@ -68,6 +68,12 @@ For Xero, put AccountTransactions.csv, PayableInvoices.csv and Payments.csv in o
 ledgercheck run tests/fixtures/exports/xero --from xero --date-order day_first --out results-xero
 ```
 
+For NetSuite, save a journal search and two transaction searches as Journal.csv, Bills.csv and BillPayments.csv and use the netsuite preset. The columns are in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/netsuite.
+
+```
+ledgercheck run tests/fixtures/exports/netsuite --from netsuite --out results-netsuite
+```
+
 The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis has a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
 
 ## Rules

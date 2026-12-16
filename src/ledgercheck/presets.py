@@ -34,6 +34,14 @@ XERO_UNAVAILABLE = {
     "rare_poster": "the Xero Account Transactions report has no user column",
     "period_mismatch": "the Xero Account Transactions report has no period column",
 }
+NS_FILES = ("Journal.csv", "Bills.csv", "BillPayments.csv")
+NS_JOURNAL = ("Date", "Type", "Document Number", "Account", "Debit", "Credit")
+NS_BILLS = ("Date", "Document Number", "Name", "Amount")
+NS_UNAVAILABLE = {
+    "no_approver": "the NetSuite journal saved search has no approver column",
+    "rare_poster": "the NetSuite journal saved search has no user column",
+    "period_mismatch": "the NetSuite journal saved search has no period column",
+}
 
 
 def _open_table(
@@ -229,4 +237,13 @@ def read_xero(folder: Path, order: str) -> Ledger:
     return _read(folder, order, "Xero", XERO_FILES, layouts, XERO_UNAVAILABLE)
 
 
-PRESETS: dict[str, Callable[[Path, str], Ledger]] = {"qbo": read_qbo, "xero": read_xero}
+def read_netsuite(folder: Path, order: str) -> Ledger:
+    layouts = (NS_JOURNAL, NS_BILLS, NS_BILLS)
+    return _read(folder, order, "NetSuite", NS_FILES, layouts, NS_UNAVAILABLE)
+
+
+PRESETS: dict[str, Callable[[Path, str], Ledger]] = {
+    "qbo": read_qbo,
+    "xero": read_xero,
+    "netsuite": read_netsuite,
+}

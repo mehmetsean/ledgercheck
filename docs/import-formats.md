@@ -49,3 +49,24 @@ How the tables are built:
 - The entry id is the Source and the Reference, for example "Manual Journal MJ-1". An entry ends when its debits equal its credits.
 - The Account Transactions report has no user, approver or period column. The rules no_approver, rare_poster and period_mismatch are skipped, and the analysis says so.
 - A payment is tied to a bill of the same contact and amount dated on or before it, the same way as for QuickBooks Online.
+
+## NetSuite (`--from netsuite`)
+
+NetSuite has no fixed export for these tables, so this layout is a recommended one. Build three saved searches with the record type Transaction, show the columns below with exactly these labels, and export each result to CSV. Dates are read as month/day/year unless you pass `--date-order day_first`.
+
+| File | Saved search | Columns read |
+|---|---|---|
+| Journal.csv | Type is Journal, one row per line | Date, Type, Document Number, Account, Debit, Credit |
+| Bills.csv | Type is Bill, main line only | Date, Document Number, Name, Amount |
+| BillPayments.csv | Type is Bill Payment, main line only | Date, Document Number, Name, Amount |
+
+All three files are optional, but at least one must be present. Title lines above the header row and a Total row at the end are skipped. Other columns are not read.
+
+Sources, read on 2026-12-16:
+- Journal search: an Oracle community answer describes a Transaction saved search with the criteria Type = Journal and the results Document Number, Date, Account, Debit and Credit, https://community.oracle.com/netsuite/english/discussion/4493539/nsc-journal-entry-saved-search-to-show-document-numbers-and-other-fields. The Oracle help pages list Internal ID, Type, Posting Period and Date as transaction fields, https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_161097418588.html. The exact column labels Debit and Credit are not confirmed. Your account may label them Amount (Debit) and Amount (Credit). Set the column labels to the names above.
+- Bills.csv and BillPayments.csv: Name is the Entity field of a transaction, and Amount is the transaction amount, same Oracle help page. The two searches themselves are not described on a help page, so this layout is not confirmed.
+
+How the tables are built:
+- The entry id is the Type and the Document Number, for example "Journal JE-1". An entry ends when its debits equal its credits.
+- A saved search has no approver, user or period column unless you add one. The rules no_approver, rare_poster and period_mismatch are skipped, and the analysis says so.
+- A payment is tied to a bill of the same name and amount dated on or before it, the same way as for QuickBooks Online.
