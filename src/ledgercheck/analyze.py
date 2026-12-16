@@ -47,6 +47,8 @@ class AnalysisResult:
     shared_numbers: int = 0
     duplicates: list[DuplicateItem] = field(default_factory=list)
     rule_cents: dict[str, int | None] = field(default_factory=dict)
+    first_date: str = ""
+    last_date: str = ""
 
 
 def _duplicate_items(ledger: Ledger, flags: list[Flag]) -> list[DuplicateItem]:
@@ -112,6 +114,15 @@ def _benford(ledger: Ledger) -> list[BenfordResult]:
     return out
 
 
+def _date_range(ledger: Ledger) -> tuple[str, str]:
+    days = [x.posting_date for x in ledger.journal_lines or ()]
+    days += [x.invoice_date for x in ledger.invoices or ()]
+    days += [x.payment_date for x in ledger.payments or ()]
+    if not days:
+        return "", ""
+    return min(days).isoformat(), max(days).isoformat()
+
+
 def analyze(ledger: Ledger, settings: Settings) -> AnalysisResult:
     flags = run_rules(ledger, settings)
     dup = find_duplicates(ledger, settings.duplicates)
@@ -130,6 +141,7 @@ def analyze(ledger: Ledger, settings: Settings) -> AnalysisResult:
         unnumbered = unnumbered_count(entries)
         shared = shared_number_count(entries)
     rows = {name: None if t is None else len(t) for name, t in tables.items()}
+    first, last = _date_range(ledger)
     return AnalysisResult(
         flags=flags,
         counts=counts,
@@ -142,4 +154,6 @@ def analyze(ledger: Ledger, settings: Settings) -> AnalysisResult:
         shared_numbers=shared,
         duplicates=_duplicate_items(ledger, flags),
         rule_cents=_rule_cents(ledger, flags),
+        first_date=first,
+        last_date=last,
     )
