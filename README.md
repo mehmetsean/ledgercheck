@@ -1,10 +1,16 @@
 # ledgercheck
 
-**Problem.** Duplicate payments, entries with no approver and invoices split under a limit can hide among ordinary rows in a ledger export. A reviewer needs a short list to check first and needs to know how often each rule is wrong.
+**For.** Controllers and AP leads at companies with 5 to 200 million USD revenue, and the fractional CFOs who serve them.
 
-**What was measured.** Nine rules were scored against anomalies that synthbiz plants and labels in synthetic data (size large, 12 months, planted rate 0.1, report seeds 101-130). A flag on a legitimate background row counts as a false alarm. The blocked duplicate search was timed on one synthetic dataset (seed 42, 1,387 payments).
+**Problem.** Duplicate payments and odd journal entries hide among ordinary rows in a ledger export, and nobody has time to read every row.
 
-**Result.** At the run defaults, seven of nine rules have recall 1.0000, and precision ranges from 0.3562 for no_approver to 1.0000 for duplicate_exact. With sequence_max_step 2, duplicate_fuzzy precision rises from 0.5134 to 1.0000 on this data, a value picked on the report seeds (see [How to read the numbers](#how-to-read-the-numbers)). The blocked search made 167 pair compares instead of 961,191 for an all-pairs search, with the same near duplicate recall, 0.868. Details are in [Numbers](#numbers).
+**Result.** On synthetic data with planted anomalies, seven of nine rules have recall 1.0000 at the run defaults, and precision ranges from 0.3562 for no_approver to 1.0000 for duplicate_exact. These are not rates on real books. See [What was measured](#what-was-measured).
+
+**Try it.** Run the demo in your browser at https://mehmetsean.github.io/ledgercheck/. Nothing is uploaded.
+
+**Buy.** The fixed-fee data and payables diagnostic is at https://tuzunko.com/services/#diagnostic.
+
+**Compared with.** It runs on your own computer, every rule is readable, the fee is fixed and the error rates are measured. It has no live connection to your accounting system and has been validated on synthetic data only.
 
 ledgercheck checks CSV exports of journal entries, AP invoices and AP payments for patterns worth a second look. It uses only the Python standard library and runs on your own machine. It writes a list of items to check, with a plain reason for each one. It also scores nine rules against synthbiz data, where the anomalies are labeled, so each scored rule has a measured precision and recall next to it. Every flag is an item to check, not a finding of fraud or error. The output is an analysis.
 
@@ -87,6 +93,14 @@ ledgercheck run tests/fixtures/exports/bc --from bc --out results-bc
 ```
 
 The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis starts with the possible duplicate payments, largest amount first, with the total at stake. Then it lists the other rules with their counts and amounts, and a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
+
+## What was measured
+
+**Problem.** Duplicate payments, entries with no approver and invoices split under a limit can hide among ordinary rows in a ledger export. A reviewer needs a short list to check first and needs to know how often each rule is wrong.
+
+**What was measured.** Nine rules were scored against anomalies that synthbiz plants and labels in synthetic data (size large, 12 months, planted rate 0.1, report seeds 101-130). A flag on a legitimate background row counts as a false alarm. The blocked duplicate search was timed on one synthetic dataset (seed 42, 1,387 payments).
+
+**Result.** At the run defaults, seven of nine rules have recall 1.0000, and precision ranges from 0.3562 for no_approver to 1.0000 for duplicate_exact. With sequence_max_step 2, duplicate_fuzzy precision rises from 0.5134 to 1.0000 on this data, a value picked on the report seeds (see [How to read the numbers](#how-to-read-the-numbers)). The blocked search made 167 pair compares instead of 961,191 for an all-pairs search, with the same near duplicate recall, 0.868. Details are in [Numbers](#numbers).
 
 ## Rules
 

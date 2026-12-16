@@ -191,9 +191,33 @@ def test_no_stale_typo_sentence_in_shipped_text() -> None:
     assert stale not in README
 
 
+def measured_section() -> str:
+    return README.split("## What was measured", 1)[1].split("\n## ", 1)[0]
+
+
 def opening_result() -> str:
-    head = README.split("ledgercheck checks CSV exports", 1)[0]
-    return head.split("**Result.**", 1)[1]
+    return measured_section().split("**Result.**", 1)[1]
+
+
+def test_first_screen_has_the_required_parts() -> None:
+    import json
+
+    first = README.splitlines()[:15]
+    text = "\n".join(first)
+    for part in ("For", "Problem", "Result", "Try it", "Buy", "Compared with"):
+        assert f"**{part}.**" in text, part
+    assert "tuzunko.com" in text
+    assert "https://mehmetsean.github.io/ledgercheck/" in text
+    assert "https://tuzunko.com/services/#diagnostic" in text
+    path = ROOT / "src/ledgercheck/measured.json"
+    rules = json.loads(path.read_text("utf-8"))["rules"]
+    low = min(rules, key=lambda k: rules[k]["precision"])
+    high = max(rules, key=lambda k: rules[k]["precision"])
+    result = next(line for line in first if line.startswith("**Result.**"))
+    assert "seven of nine rules have recall 1.0000" in result
+    assert f"from {rules[low]['precision']:.4f} for {low} to " in result
+    assert f"{rules[high]['precision']:.4f} for {high}" in result
+    assert "not rates on real books" in result
 
 
 def test_opening_rates_match_measured_json() -> None:
@@ -225,7 +249,7 @@ def test_opening_benchmark_matches_docs() -> None:
     compares = f"{blocked['pair compares']} pair compares instead of "
     assert compares + full["pair compares"] + " for an all-pairs search" in result
     assert f"near duplicate recall, {blocked['near R']}." in result
-    assert "seed 42, 1,387 payments" in README.split("**Result.**", 1)[0]
+    assert "seed 42, 1,387 payments" in measured_section().split("**Result.**", 1)[0]
 
 
 def test_opening_sequence_step_rerun() -> None:
