@@ -65,6 +65,8 @@ SPECS: dict[str, tuple[tuple[str, str], ...]] = {
 INT_RE = re.compile(r"-?[0-9]{1,18}")
 DOLLAR_RE = re.compile(r"-?[0-9]{1,16}(\.[0-9]{1,2})?")
 ISO_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+NUMERIC_DATE_RE = re.compile(r"([0-9]{1,2})([/.-])([0-9]{1,2})\2([0-9]{4})")
+FLEX_RE = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,16})(?:\.[0-9]{1,2})?")
 
 
 def plain(text: str) -> str:
@@ -101,8 +103,25 @@ def _fail(name: str, line: int, column: str, message: str) -> ValueError:
     return ValueError(f"{name}: line {line}: column {column}: {message}")
 
 
-def _parse_date(value: str, fmt: str, name: str, line: int, column: str) -> date:
+def _parse_numeric_date(value: str, order: str) -> date:
+    value = value.strip()
+    if ISO_RE.fullmatch(value):
+        return date.fromisoformat(value)
+    found = NUMERIC_DATE_RE.fullmatch(value)
+    if not found:
+        raise ValueError(value)
+    first, _, second, year = found.groups()
+    if order == "day_first":
+        return date(int(year), int(second), int(first))
+    return date(int(year), int(first), int(second))
+
+
+def _parse_date(
+    value: str, fmt: str, name: str, line: int, column: str, order: str = ""
+) -> date:
     try:
+        if order:
+            return _parse_numeric_date(value, order)
         if fmt == "%Y-%m-%d":
             if not ISO_RE.fullmatch(value):
                 raise ValueError(value)
@@ -111,16 +130,50 @@ def _parse_date(value: str, fmt: str, name: str, line: int, column: str) -> date
             raise ValueError(value)
         return datetime.strptime(value, fmt).date()
     except ValueError:
+        form = {"us": "month/day/year", "day_first": "day/month/year"}.get(order, fmt)
         raise _fail(
-            name, line, column, f"not a date in the form {fmt}: {_show(value)}"
+            name, line, column, f"not a date in the form {form}: {_show(value)}"
         ) from None
+
+
+def _parse_flexible(value: str) -> int | None:
+    text = value.strip()
+    negative = False
+    if text.startswith("(") and text.endswith(")"):
+        negative = True
+        text = text[1:-1].strip()
+    if text.startswith("-"):
+        if negative:
+            return None
+        negative = True
+        text = text[1:].strip()
+    if text.endswith("-"):
+        if negative:
+            return None
+        negative = True
+        text = text[:-1].strip()
+    upper = text.upper()
+    if upper.startswith("USD"):
+        text = text[3:].strip()
+    elif text.startswith("$"):
+        text = text[1:].strip()
+    if not FLEX_RE.fullmatch(text):
+        return None
+    whole, _, cents = text.replace(",", "").partition(".")
+    total = int(whole) * 100 + int(cents.ljust(2, "0") or "0")
+    return -total if negative else total
 
 
 def _parse_money(
     value: str, amounts: str, name: str, line: int, column: str, blank_ok: bool
 ) -> int:
-    if value == "" and blank_ok:
+    if blank_ok and (value == "" or (amounts == "flexible" and not value.strip())):
         return 0
+    if amounts == "flexible":
+        parsed = _parse_flexible(value)
+        if parsed is None:
+            raise _fail(name, line, column, f"not an amount: {_show(value)}")
+        return parsed
     if amounts == "dollars":
         if not DOLLAR_RE.fullmatch(value):
             raise _fail(name, line, column, f"not an amount in dollars: {_show(value)}")
@@ -136,7 +189,7 @@ def _convert(
     if kind == TEXT:
         return value
     if kind == DATE:
-        return _parse_date(value, cmap.date_format, name, line, column)
+        return _parse_date(value, cmap.date_format, name, line, column, cmap.date_order)
     return _parse_money(value, cmap.amounts, name, line, column, kind == MONEY_OR_BLANK)
 
 

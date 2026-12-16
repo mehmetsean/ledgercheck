@@ -55,7 +55,10 @@ def load_column_map(path: Path) -> ColumnMap:
     data = _load_json(path)
     name = plain(path.name)
     _check_keys(
-        name, "the top level", data, {"files", "columns", "date_format", "amounts"}
+        name,
+        "the top level",
+        data,
+        {"files", "columns", "date_format", "amounts", "date_order"},
     )
     tables = set(SPECS)
     files = _string_map(name, "files", data.get("files", {}), tables)
@@ -68,11 +71,20 @@ def load_column_map(path: Path) -> ColumnMap:
         allowed = {f for f, _ in SPECS[table]}
         columns[table] = _string_map(name, f"columns.{table}", mapping, allowed)
     amounts = data.get("amounts", "cents")
-    if amounts not in ("cents", "dollars"):
-        raise ValueError(f"{name}: amounts must be cents or dollars")
+    if amounts not in ("cents", "dollars", "flexible"):
+        raise ValueError(f"{name}: amounts must be cents, dollars or flexible")
+    order = data.get("date_order", "")
+    if order not in ("", "us", "day_first"):
+        raise ValueError(f"{name}: date_order must be us or day_first")
     fmt = data.get("date_format", "%Y-%m-%d")
     _check_date_format(name, fmt)
-    return ColumnMap(files=files, columns=columns, date_format=fmt, amounts=amounts)
+    return ColumnMap(
+        files=files,
+        columns=columns,
+        date_format=fmt,
+        amounts=amounts,
+        date_order=order,
+    )
 
 
 def _check_date_format(name: str, fmt: Any) -> None:

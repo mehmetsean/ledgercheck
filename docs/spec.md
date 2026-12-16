@@ -12,7 +12,7 @@ ledgercheck runs these tests on the user's machine or in a static browser page, 
 
 ## MVP (v0.1)
 Python 3.11+, standard library only at runtime, so the same wheel runs in Pyodide. CLI: `ledgercheck run data/ --out results/`, `ledgercheck evaluate data/` (one labeled folder) and `ledgercheck evaluate --size large --months 12 --tune-seeds 1-10 --seeds 101-130 --out eval/`.
-Input is a synthbiz output folder in CSV. Another export is mapped to the same columns with a small JSON column map (names, date format, cents or dollars). Tables and columns read:
+Input is a synthbiz output folder in CSV. Another export is mapped to the same columns with a small JSON column map (names, date format or date_order us or day_first, amounts as cents, dollars or flexible; flexible reads thousand separators, a leading $ or USD, parentheses and a trailing minus as negatives). Tables and columns read:
 - journal_lines: line_id, je_id, posting_date, period, account_id, debit_cents, credit_cents, source_type, created_by, approved_by. memo is never read.
 - ap_invoices: invoice_id, vendor_id, invoice_number, invoice_date, amount_cents. ap_payments: payment_id, vendor_id, invoice_id, payment_date, amount_cents. vendors: vendor_id, vendor_name.
 - labels.csv (table, row_id, anomaly_type, details) and manifest.json are read only by `evaluate`. details is shown, never parsed.

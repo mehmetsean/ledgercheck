@@ -135,9 +135,16 @@ class Settings:
 
 @dataclass(frozen=True)
 class ColumnMap:
-    """Where each table and column lives in a non-synthbiz export."""
+    """Where each table and column lives in a non-synthbiz export.
+
+    amounts: cents, dollars or flexible. Flexible reads dollars with thousand
+        separators, a leading $ or USD, parentheses and a trailing minus.
+    date_order: empty uses date_format. us (month first) or day_first read
+        numeric dates such as 3/5/2025, and ISO dates.
+    """
 
     files: dict[str, str] = field(default_factory=dict)
     columns: dict[str, dict[str, str]] = field(default_factory=dict)
     date_format: str = "%Y-%m-%d"
     amounts: str = "cents"
+    date_order: str = ""
