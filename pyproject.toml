@@ -17,7 +17,7 @@ eval = [
     "synthbiz @ git+https://github.com/mehmetsean/synthbiz@e60de623bba11135dac1794a8e883bcc9b02face",
 ]
 xlsx = ["openpyxl>=3.1"]
-browser = ["pytest", "pytest-cov", "playwright==1.65.3"]
+browser = ["pytest", "pytest-cov", "playwright==1.66.0"]
 dev = [
     "pytest",
     "pytest-cov",
