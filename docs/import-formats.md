@@ -2,6 +2,10 @@
 
 `ledgercheck run DATA --from <system> --out OUT` reads the CSV exports of one accounting system from the folder DATA and turns them into the tables the rules use. Dates are read as month/day/year. Add `--date-order day_first` for day/month/year. Amounts may have thousand separators, a leading `$` or `USD`, parentheses or a trailing minus. Every error names the file, the line, the column and the value.
 
+## Excel files
+
+Each preset also reads `.xlsx` files. Name the file like the CSV in the table, with the ending `.xlsx` (for example `Journal.xlsx`). If both exist, the CSV is read. Only the first sheet is read, and cached values are used, not formulas. Date cells and number cells work as well as text cells. Install the reader with `pip install 'ledgercheck[xlsx]'`. Without it, an `.xlsx` file stops with a message that names the extra. For a line number in an error, read the Excel row number.
+
 Each layout below says where its headers come from and the date the source was read. Headers that could not be confirmed on a vendor help page are marked "not confirmed". Check the headers against your own export before the first run.
 
 ## QuickBooks Online (`--from qbo`)

@@ -16,6 +16,7 @@ dependencies = []
 eval = [
     "synthbiz @ git+https://github.com/mehmetsean/synthbiz@e60de623bba11135dac1794a8e883bcc9b02face",
 ]
+xlsx = ["openpyxl>=3.1"]
 browser = ["pytest", "pytest-cov", "playwright==1.65.3"]
 dev = [
     "pytest",
@@ -23,6 +24,7 @@ dev = [
     "hypothesis",
     "ruff",
     "mypy",
+    "openpyxl>=3.1",
     "synthbiz @ git+https://github.com/mehmetsean/synthbiz@e60de623bba11135dac1794a8e883bcc9b02face",
 ]
 
@@ -52,5 +54,5 @@ strict = true
 files = ["src"]
 
 [[tool.mypy.overrides]]
-module = ["synthbiz", "synthbiz.*"]
+module = ["synthbiz", "synthbiz.*", "openpyxl", "openpyxl.*"]
 ignore_missing_imports = true

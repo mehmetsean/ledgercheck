@@ -54,7 +54,7 @@ ledgercheck run data --out results
 
 4. Open results/analysis.md. The items are in results/items_to_check.csv. A finished copy of this run is in examples/.
 
-5. To run on a QuickBooks Online export, put Journal.csv, Bills.csv and BillPayments.csv in one folder and use the qbo preset. The column layout is in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/qbo.
+5. To run on a QuickBooks Online export, put Journal.csv, Bills.csv and BillPayments.csv in one folder and use the qbo preset. The column layout is in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/qbo. Every preset also reads .xlsx files with the same names after `pip install 'ledgercheck[xlsx]'`.
 
 ```
 ledgercheck run tests/fixtures/exports/qbo --from qbo --out results-qbo

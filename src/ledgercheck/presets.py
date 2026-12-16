@@ -1,8 +1,9 @@
 """Presets: read one accounting system's own CSV exports into a Ledger."""
 
 import csv
-from collections.abc import Callable
-from datetime import date
+from collections.abc import Callable, Iterator
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 from .io import (
@@ -76,44 +77,87 @@ BC_UNAVAILABLE = {
 }
 
 
+def _xlsx_text(value: object) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, float):
+        return f"{Decimal(repr(value)):.2f}"
+    return str(value)
+
+
+def _xlsx_rows(path: Path, name: str) -> Iterator[tuple[int, list[str]]]:
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        raise ValueError(
+            f"{name}: reading .xlsx files needs the xlsx extra, "
+            "install it with: pip install 'ledgercheck[xlsx]'"
+        ) from None
+    try:
+        book = load_workbook(path, read_only=True, data_only=True)
+    except Exception:
+        raise ValueError(f"{name}: not a valid .xlsx file") from None
+    try:
+        sheet = book.worksheets[0]
+        for number, row in enumerate(sheet.iter_rows(values_only=True), start=1):
+            yield number, [_xlsx_text(c) for c in row]
+    finally:
+        book.close()
+
+
+def _csv_rows(path: Path, name: str) -> Iterator[tuple[int, list[str]]]:
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        reader = csv.reader(f, strict=True)
+        for row in reader:
+            yield reader.line_num, row
+
+
 def _open_table(
     folder: Path, file: str, needed: tuple[str, ...], budget: _Budget
-) -> list[tuple[int, dict[str, str]]] | None:
-    """Rows as (line number, values by header). None when the file is absent."""
+) -> tuple[str, list[tuple[int, dict[str, str]]]] | None:
+    """File name and rows as (line number, values by header). None when the file
+    is absent. A missing .csv falls back to a .xlsx file with the same name."""
     path = folder / file
+    if not path.exists() and not path.is_symlink():
+        other = path.with_suffix(".xlsx")
+        if other.exists() or other.is_symlink():
+            path = other
+            file = other.name
     if path.is_symlink():
         raise ValueError(f"{plain(file)}: is a symbolic link, not read")
     if not path.is_file():
         return None
     name = plain(file)
+    source = _xlsx_rows if path.suffix == ".xlsx" else _csv_rows
     rows: list[tuple[int, dict[str, str]]] = []
     try:
         budget.add_bytes(name, path.stat().st_size)
-        with path.open(newline="", encoding="utf-8-sig") as f:
-            reader = csv.reader(f, strict=True)
-            header: list[str] | None = None
-            for row in reader:
-                line = reader.line_num
-                if line > MAX_ROWS_PER_FILE + HEADER_SEARCH_ROWS:
-                    raise ValueError(f"{name}: more than {MAX_ROWS_PER_FILE} lines")
-                cells = [c.strip() for c in row]
-                if header is None:
-                    if all(n in cells for n in needed):
-                        header = cells
-                    elif line >= HEADER_SEARCH_ROWS:
-                        break
-                    continue
-                if not any(cells) or cells[0].lower().startswith("total"):
-                    continue
-                budget.add(name)
-                cells += [""] * (len(header) - len(cells))
-                for c in cells:
-                    if len(c) > FIELD_CAP:
-                        raise ValueError(
-                            f"{name}: line {line}: a value is longer than "
-                            f"{FIELD_CAP} characters"
-                        )
-                rows.append((line, dict(zip(header, cells, strict=False))))
+        header: list[str] | None = None
+        for line, row in source(path, name):
+            if line > MAX_ROWS_PER_FILE + HEADER_SEARCH_ROWS:
+                raise ValueError(f"{name}: more than {MAX_ROWS_PER_FILE} lines")
+            cells = [c.strip() for c in row]
+            if header is None:
+                if all(n in cells for n in needed):
+                    header = cells
+                elif line >= HEADER_SEARCH_ROWS:
+                    break
+                continue
+            if not any(cells) or cells[0].lower().startswith("total"):
+                continue
+            budget.add(name)
+            cells += [""] * (len(header) - len(cells))
+            for c in cells:
+                if len(c) > FIELD_CAP:
+                    raise ValueError(
+                        f"{name}: line {line}: a value is longer than "
+                        f"{FIELD_CAP} characters"
+                    )
+            rows.append((line, dict(zip(header, cells, strict=False))))
     except UnicodeDecodeError:
         raise ValueError(f"{name}: not valid UTF-8") from None
     except csv.Error as e:
@@ -126,7 +170,7 @@ def _open_table(
             f"{name}: no header row with the columns {wanted} in the first "
             f"{HEADER_SEARCH_ROWS} lines"
         )
-    return rows
+    return name, rows
 
 
 def _qbo_journal(
@@ -230,23 +274,25 @@ def _read(
     budget = _Budget()
     jfile, bfile, pfile = files
     jcols, bcols, pcols = layouts
-    jrows = _open_table(folder, jfile, jcols, budget)
-    brows = _open_table(folder, bfile, bcols, budget)
-    prows = _open_table(folder, pfile, pcols, budget)
-    if jrows is None and brows is None and prows is None:
+    jtable = _open_table(folder, jfile, jcols, budget)
+    btable = _open_table(folder, bfile, bcols, budget)
+    ptable = _open_table(folder, pfile, pcols, budget)
+    if jtable is None and btable is None and ptable is None:
         raise ValueError(
             f"no {label} files found in {plain(str(folder))}, "
             f"expected {', '.join(files)}"
         )
-    journal = None if jrows is None else _qbo_journal(jrows, jfile, order, jcols)
+    journal = None
+    if jtable is not None:
+        journal = _qbo_journal(jtable[1], jtable[0], order, jcols)
     bills = None
-    if brows is not None:
-        raw = _qbo_bills(brows, bfile, order, bcols, absolute)
+    if btable is not None:
+        raw = _qbo_bills(btable[1], btable[0], order, bcols, absolute)
         bills = [Invoice(f"BILL-{n}", v, num, d, m) for n, v, num, d, m in raw]
     paid = None
     names: set[str] = {b.vendor_id for b in bills or ()}
-    if prows is not None:
-        raw_pay = _qbo_bills(prows, pfile, order, pcols, absolute)
+    if ptable is not None:
+        raw_pay = _qbo_bills(ptable[1], ptable[0], order, pcols, absolute)
         paid = _link_payments(bills or [], raw_pay)
         names |= {p.vendor_id for p in paid}
     vendors = (
