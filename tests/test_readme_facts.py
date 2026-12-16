@@ -206,7 +206,6 @@ def test_first_screen_has_the_required_parts() -> None:
     text = "\n".join(first)
     for part in ("For", "Problem", "Result", "Try it", "Buy", "Compared with"):
         assert f"**{part}.**" in text, part
-    assert "tuzunko.com" in text
     assert "https://mehmetsean.github.io/ledgercheck/" in text
     assert "https://tuzunko.com/services/#diagnostic" in text
     path = ROOT / "src/ledgercheck/measured.json"
