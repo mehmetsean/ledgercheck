@@ -363,3 +363,25 @@ def test_output_folder_is_checked_before_data_is_read(
     (out / "notes.txt").unlink()
     assert main(["run", str(data), "--out", str(out)]) == 2
     assert "file is empty" in capsys.readouterr().err
+
+
+def test_duplicates_lead_the_report_ranked_by_amount(synthetic: Path) -> None:
+    result = analyze(read_folder(synthetic), Settings())
+    items = result.duplicates
+    assert len(items) >= 2
+    amounts = [x.amount_cents for x in items]
+    assert amounts == sorted(amounts, reverse=True)
+    assert (
+        len(items)
+        == result.counts["duplicate_exact"] + (result.counts["duplicate_fuzzy"])
+    )
+    text = report.markdown(result)
+    total = sum(amounts)
+    assert f"{len(items)} possible duplicate payments, " in text
+    assert f"{total // 100:,}.{total % 100:02d} at stake" in text
+    first = text.index("## Possible duplicate payments")
+    assert first < text.index("## Other rules") < text.index("## Input")
+    top = items[0]
+    assert top.vendor in text and top.later_invoice in text
+    page = report.page(result)
+    assert page.index("Possible duplicate payments") < page.index("Other rules")

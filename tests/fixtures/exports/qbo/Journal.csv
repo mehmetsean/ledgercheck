@@ -1,0 +1,14 @@
+Synthetic Co (synthetic data)
+Journal
+"January 1-March 31, 2025"
+
+Date,Transaction Type,Num,Name,Memo/Description,Account,Debit,Credit
+01/15/2025,Journal Entry,1,,Accrue rent,Rent Expense,"$2,000.00",
+,,,,Accrue rent,Accrued Liabilities,,"$2,000.00"
+02/15/2025,Journal Entry,2,,Accrue rent,Rent Expense,"$2,000.00",
+,,,,Accrue rent,Accrued Liabilities,,"$2,000.00"
+03/08/2025,Journal Entry,4,,Weekend entry,Office Supplies,"1,234.56",
+,,,,Weekend entry,Checking,,"1,234.56"
+03/12/2025,Bill,,Acme Supply,Supplies,Office Supplies,450.00,
+,,,Acme Supply,Supplies,Accounts Payable,,450.00
+Total,,,,,,"5,684.56","5,684.56"

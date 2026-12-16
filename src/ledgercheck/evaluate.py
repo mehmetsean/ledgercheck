@@ -14,6 +14,7 @@ from .config import MAX_SETTING
 from .duplicates import find_duplicates
 from .io import MAX_FILE_BYTES, MAX_ROWS_PER_FILE, plain, read_folder
 from .models import (
+    PROFILES,
     DuplicateSettings,
     Flag,
     Invoice,
@@ -127,6 +128,7 @@ class Scores:
 
 
 DEFAULT_SETTINGS = Settings()
+CLIENT_SETTINGS = PROFILES["client"]
 
 
 @dataclass(frozen=True)
@@ -190,6 +192,7 @@ class EvalReport:
     settings: Settings
     rules: dict[str, RulePooled]
     tuned_rules: dict[str, RulePooled]
+    client_rules: dict[str, RulePooled]
     any_rule: dict[str, AnyPooled]
     mean_labels: float
     default_settings: Settings = DEFAULT_SETTINGS
@@ -704,10 +707,16 @@ def evaluate_seeds(
     settings, tune_cost = tune(tuning, costs, grid)
     default_scores: list[Scores] = []
     tuned_scores: list[Scores] = []
+    client_scores: list[Scores] = []
     label_total = 0
     for seed in report_seeds:
         data = make_seed(seed, params)
-        for use, out in ((DEFAULT_SETTINGS, default_scores), (settings, tuned_scores)):
+        runs = (
+            (DEFAULT_SETTINGS, default_scores),
+            (settings, tuned_scores),
+            (CLIENT_SETTINGS, client_scores),
+        )
+        for use, out in runs:
             flags = all_flags(data.ledger, use)
             out.append(score(flags, data.labels, data.ledger, costs))
         label_total += len(data.labels)
@@ -718,6 +727,10 @@ def evaluate_seeds(
     tuned_rules = {
         rule: _pool_rule(rule, [s.rules[rule] for s in tuned_scores])
         for rule in TUNED_RULES
+    }
+    client_rules = {
+        rule: _pool_rule(rule, [s.rules[rule] for s in client_scores])
+        for rule in default_scores[0].rules
     }
     any_rule = {
         kind: _pool_any([s.any_rule[kind] for s in default_scores])
@@ -732,6 +745,7 @@ def evaluate_seeds(
         settings=settings,
         rules=rules,
         tuned_rules=tuned_rules,
+        client_rules=client_rules,
         any_rule=any_rule,
         mean_labels=label_total / len(report_seeds),
         tune_cost=tune_cost,

@@ -1,0 +1,12 @@
+Account Transactions
+Synthetic Co (synthetic data)
+For the period 1 January 2025 to 31 March 2025
+
+Date,Source,Description,Reference,Account,Debit,Credit
+15/01/2025,Manual Journal,Accrue rent,MJ-1,Rent Expense,"2,000.00",
+15/01/2025,Manual Journal,Accrue rent,MJ-1,Accrued Liabilities,,"2,000.00"
+15/02/2025,Manual Journal,Accrue rent,MJ-2,Rent Expense,"2,000.00",
+15/02/2025,Manual Journal,Accrue rent,MJ-2,Accrued Liabilities,,"2,000.00"
+08/03/2025,Manual Journal,Weekend entry,MJ-4,Office Supplies,"1,234.56",
+08/03/2025,Manual Journal,Weekend entry,MJ-4,Bank,,"1,234.56"
+Total,,,,,"5,234.56","5,234.56"

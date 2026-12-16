@@ -44,12 +44,16 @@ class Vendor:
 
 @dataclass(frozen=True)
 class Ledger:
-    """Tables are None when the input has no file for them."""
+    """Tables are None when the input has no file for them.
+
+    unavailable: rule name to the reason its data is not in the export.
+    """
 
     journal_lines: tuple[JournalLine, ...] | None = None
     invoices: tuple[Invoice, ...] | None = None
     payments: tuple[Payment, ...] | None = None
     vendors: tuple[Vendor, ...] | None = None
+    unavailable: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -110,6 +114,8 @@ class Settings:
     rare_min_entries: 20. Source types with fewer entries are not tested.
     rare_skip_users: none. User ids that rare_poster never flags, such as system
         or batch users. Their entries still count toward the source type total.
+    rare_skip_prefixes: none. Same as rare_skip_users, for every user id that
+        starts with one of these texts, such as SYSTEM_.
     close_window_days: 0. An entry posted on this day of the month or earlier
         with the previous month as its period is normal close activity and is
         not flagged by period_mismatch. 0 turns it off. Maximum 31.
@@ -125,6 +131,7 @@ class Settings:
     rare_share: float = 0.05
     rare_min_entries: int = 20
     rare_skip_users: tuple[str, ...] = ()
+    rare_skip_prefixes: tuple[str, ...] = ()
     close_window_days: int = 0
     split_window_days: int = 7
     split_band: float = 0.3
@@ -133,11 +140,29 @@ class Settings:
     duplicates: DuplicateSettings = field(default_factory=DuplicateSettings)
 
 
+PROFILES: dict[str, Settings] = {
+    "research": Settings(),
+    "client": Settings(
+        close_window_days=3,
+        round_recurring_min_months=4,
+        rare_skip_prefixes=("SYSTEM_",),
+        duplicates=DuplicateSettings(recurring_min_count=3, sequence_max_step=2),
+    ),
+}
+
+
 @dataclass(frozen=True)
 class ColumnMap:
-    """Where each table and column lives in a non-synthbiz export."""
+    """Where each table and column lives in a non-synthbiz export.
+
+    amounts: cents, dollars or flexible. Flexible reads dollars with thousand
+        separators, a leading $ or USD, parentheses and a trailing minus.
+    date_order: empty uses date_format. us (month first) or day_first read
+        numeric dates such as 3/5/2025, and ISO dates.
+    """
 
     files: dict[str, str] = field(default_factory=dict)
     columns: dict[str, dict[str, str]] = field(default_factory=dict)
     date_format: str = "%Y-%m-%d"
     amounts: str = "cents"
+    date_order: str = ""

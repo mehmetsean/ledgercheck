@@ -1,0 +1,8 @@
+Payments (synthetic data)
+
+Date,Reference,Contact,Amount
+20/01/2025,PAY-5001,Acme Supply,"1,500.00"
+01/02/2025,PAY-5002,Bright Print,320.00
+05/02/2025,PAY-5003,Acme Supply,"1,500.00"
+12/02/2025,PAY-5004,Acme Supply,"1,500.00"
+Total,,,"4,820.00"

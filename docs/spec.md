@@ -12,7 +12,7 @@ ledgercheck runs these tests on the user's machine or in a static browser page, 
 
 ## MVP (v0.1)
 Python 3.11+, standard library only at runtime, so the same wheel runs in Pyodide. CLI: `ledgercheck run data/ --out results/`, `ledgercheck evaluate data/` (one labeled folder) and `ledgercheck evaluate --size large --months 12 --tune-seeds 1-10 --seeds 101-130 --out eval/`.
-Input is a synthbiz output folder in CSV. Another export is mapped to the same columns with a small JSON column map (names, date format, cents or dollars). Tables and columns read:
+Input is a synthbiz output folder in CSV. Another export is mapped to the same columns with a small JSON column map (names, date format or date_order us or day_first, amounts as cents, dollars or flexible; flexible reads thousand separators, a leading $ or USD, parentheses and a trailing minus as negatives). Tables and columns read:
 - journal_lines: line_id, je_id, posting_date, period, account_id, debit_cents, credit_cents, source_type, created_by, approved_by. memo is never read.
 - ap_invoices: invoice_id, vendor_id, invoice_number, invoice_date, amount_cents. ap_payments: payment_id, vendor_id, invoice_id, payment_date, amount_cents. vendors: vendor_id, vendor_name.
 - labels.csv (table, row_id, anomaly_type, details) and manifest.json are read only by `evaluate`. details is shown, never parsed.
@@ -39,7 +39,7 @@ Evaluation harness, the core difference:
 - Cost-weighted score: misses times a per-type miss cost plus flags times a check cost, shown next to two baselines, flag nothing and flag everything. Costs are a JSON input; the shipped defaults are placeholders and every report prints them.
 - Seeds are generated in memory with synthbiz.generate. Thresholds (for example the fuzzy cutoff) are set to the lowest expected cost on the tuning seeds and reported on separate seeds. 95 percent intervals come from a percentile bootstrap over seeds (2,000 draws, fixed RNG seed), since rows inside one seed are not independent. Precision depends on the planted rate, so the report prints it.
 - synthbiz 0.2.0 plants typo duplicates (typo_duplicate_payment), so duplicate_fuzzy is scored on them next to near_duplicate_payment. The README states the measured recall and the different-amount blocking limit.
-- Output folder: items_to_check.csv, analysis.md, analysis.html (counts per rule, Benford table and status, measured rates labeled "measured on synthetic data") and a README.txt with the notice and disclaimer.
+- Output folder: items_to_check.csv, analysis.md, analysis.html (possible duplicate payments ranked by amount with the total at stake first, then counts and amounts per rule, Benford table and status, measured rates labeled "measured on synthetic data") and a README.txt with the notice and disclaimer.
 
 ## Design
 Constraints: runs in Pyodide, makes no network calls, rules never see labels, duplicate search must scale past all-pairs. Options for duplicates: exact keys only is O(n) but misses re-keyed vendors, which is how synthbiz plants near duplicates (new vendor_id, same invoice_number and amount); all-pairs fuzzy finds them with O(n^2) compares; chosen: block, then fuzzy compare. Blocks are by amount, not vendor_id, for that reason.

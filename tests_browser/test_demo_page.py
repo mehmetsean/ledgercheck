@@ -89,6 +89,8 @@ def test_files_run_renders_items_and_download(page: Any) -> None:
     page.wait_for_function(
         "!document.getElementById('run-files').disabled", timeout=60_000
     )
+    # The examples folder is written by the CLI, whose default is the research profile.
+    page.select_option("#profile", "research")
     page.click("#run-files")
     page.wait_for_function(
         "document.getElementById('status').textContent.startsWith('Done')",

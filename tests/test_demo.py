@@ -20,7 +20,7 @@ SEED, MONTHS, SIZE, RATE = 7, 3, "small", 0.1
 
 @pytest.fixture(scope="module")
 def synthetic() -> dict[str, Any]:
-    return demo.run_synthetic(SEED, MONTHS, SIZE, RATE)
+    return demo.run_synthetic(SEED, MONTHS, SIZE, RATE, "research")
 
 
 @pytest.fixture(scope="module")
@@ -89,7 +89,7 @@ def test_benford_lines_and_text(synthetic: dict[str, Any]) -> None:
 
 
 def test_same_inputs_give_the_same_result(synthetic: dict[str, Any]) -> None:
-    assert demo.run_synthetic(SEED, MONTHS, SIZE, RATE) == synthetic
+    assert demo.run_synthetic(SEED, MONTHS, SIZE, RATE, "research") == synthetic
 
 
 @pytest.mark.parametrize(
@@ -121,7 +121,7 @@ def identity(folder: Path) -> dict[str, dict[str, Any]]:
 def test_files_mode_equals_the_shipped_example(tmp_path: Path) -> None:
     folder = tmp_path / "in"
     shutil.copytree(EXAMPLE_DATA, folder)
-    result = demo.run_files(str(folder), identity(folder))
+    result = demo.run_files(str(folder), identity(folder), profile="research")
     want = (EXAMPLE_OUT / "items_to_check.csv").read_text("utf-8")
     assert result["items_csv"] == want
     assert result["mode"] == "files"
@@ -161,6 +161,30 @@ def test_files_mode_with_renamed_columns_and_dollars(tmp_path: Path) -> None:
     assert result["tables"]["ap_invoices"] == 1
     assert result["tables"]["ap_payments"] is None
     assert result["items"] == []
+
+
+def test_files_mode_reads_flexible_amounts(tmp_path: Path) -> None:
+    folder = tmp_path / "in"
+    folder.mkdir()
+    write(
+        folder / "bills.csv",
+        ["Bill", "Supplier", "Number", "Date", "Total"],
+        [["I1", "V1", "A-1", "2025-03-03", "$4,000.00"]],
+    )
+    tables = {
+        "ap_invoices": {
+            "file": "bills.csv",
+            "columns": {
+                "invoice_id": "Bill",
+                "vendor_id": "Supplier",
+                "invoice_number": "Number",
+                "invoice_date": "Date",
+                "amount_cents": "Total",
+            },
+        }
+    }
+    result = demo.run_files(str(folder), tables, amounts="flexible")
+    assert result["tables"]["ap_invoices"] == 1
 
 
 def test_files_mode_does_not_read_a_table_the_user_left_out(tmp_path: Path) -> None:
@@ -297,6 +321,24 @@ def test_unscored_label_types_are_returned(monkeypatch: pytest.MonkeyPatch) -> N
         return labels + [Label("ap_payments", pay.row_id, "mystery_type", "x")]
 
     monkeypatch.setattr(demo, "read_labels", with_extra)
-    assert demo.run_synthetic(SEED, MONTHS, SIZE, RATE)["unscored"] == {
+    assert demo.run_synthetic(SEED, MONTHS, SIZE, RATE, "research")["unscored"] == {
         "mystery_type": 1
     }
+
+
+def test_demo_uses_the_client_profile_by_default() -> None:
+    first = demo.run_synthetic(SEED, MONTHS, SIZE, RATE)
+    again = demo.run_synthetic(SEED, MONTHS, SIZE, RATE, "client")
+    assert first["info"]["profile"] == "client"
+    assert first["items_csv"] == again["items_csv"]
+
+
+def test_client_profile_lists_fewer_items_than_research() -> None:
+    client = demo.run_synthetic(SEED, MONTHS, SIZE, RATE, "client")
+    research = demo.run_synthetic(SEED, MONTHS, SIZE, RATE, "research")
+    assert len(client["items"]) < len(research["items"])
+
+
+def test_demo_rejects_an_unknown_profile() -> None:
+    with pytest.raises(ValueError, match="profile: use research or client"):
+        demo.run_synthetic(SEED, MONTHS, SIZE, RATE, "other")

@@ -2,8 +2,10 @@
 
 import argparse
 import sys
+from dataclasses import replace
 from pathlib import Path
 
+from . import __version__
 from .analyze import analyze
 from .config import load_column_map, load_settings
 from .eval_report import (
@@ -30,7 +32,8 @@ from .evaluate import (
     read_manifest_limit,
 )
 from .io import plain, read_folder
-from .models import Settings
+from .models import PROFILES, Settings
+from .presets import PRESETS
 from .report import (
     DISCLAIMER,
     NOTICE,
@@ -42,12 +45,31 @@ from .report import (
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ledgercheck")
+    parser.add_argument(
+        "--version", action="version", version=f"ledgercheck {__version__}"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="run the rules and write the analysis")
     run.add_argument("data", type=Path, help="folder with the CSV tables")
     run.add_argument("--out", type=Path, required=True, help="output folder")
     run.add_argument("--column-map", type=Path, help="JSON column map")
+    run.add_argument(
+        "--from",
+        dest="source",
+        choices=sorted(PRESETS),
+        help="read this system's exports",
+    )
+    run.add_argument(
+        "--date-order",
+        choices=("us", "day_first"),
+        help="numeric dates in a --from export, default us",
+    )
     run.add_argument("--settings", type=Path, help="JSON settings")
+    run.add_argument(
+        "--profile",
+        choices=sorted(PROFILES),
+        help="research (default) or client settings, a settings file can change them",
+    )
     run.add_argument("--force", action="store_true", help="replace output files")
     ev = sub.add_parser("evaluate", help="score the rules against synthbiz labels")
     ev.add_argument("data", type=Path, nargs="?", help="one labeled folder")
@@ -63,18 +85,28 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _settings(args: argparse.Namespace) -> Settings:
+def _settings(args: argparse.Namespace, profile: str | None = None) -> Settings:
     limit = read_manifest_limit(args.data)
     if args.settings:
-        return load_settings(args.settings, limit)
-    return Settings() if limit is None else Settings(approval_limit_cents=limit)
+        return load_settings(args.settings, limit, profile)
+    base = PROFILES[profile or "research"]
+    return base if limit is None else replace(base, approval_limit_cents=limit)
 
 
 def _run(args: argparse.Namespace) -> None:
     check_out_folder(args.out, args.data, args.force)
-    cmap = load_column_map(args.column_map) if args.column_map else None
-    settings = _settings(args)
-    ledger = read_folder(args.data, cmap)
+    settings = _settings(args, args.profile)
+    if args.source:
+        if args.column_map:
+            raise ValueError("--from cannot be combined with --column-map")
+        if not args.data.is_dir():
+            raise ValueError(f"folder not found: {plain(str(args.data))}")
+        ledger = PRESETS[args.source](args.data, args.date_order or "us")
+    else:
+        if args.date_order:
+            raise ValueError("--date-order needs --from")
+        cmap = load_column_map(args.column_map) if args.column_map else None
+        ledger = read_folder(args.data, cmap)
     result = analyze(ledger, settings)
     write_report(args.out, result, args.force)
     where = plain(str(args.out))

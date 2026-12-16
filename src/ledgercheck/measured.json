@@ -91,6 +91,279 @@
       ]
     }
   },
+  "client_rules": {
+    "duplicate_exact": {
+      "anomaly_type": "exact_duplicate_payment",
+      "cost_flag_everything_per_seed": 27855.3333,
+      "cost_flag_nothing_per_seed": 27000.0,
+      "cost_per_seed": 540.0,
+      "f1": 1.0,
+      "f1_ci": [
+        1.0,
+        1.0
+      ],
+      "false_positives": 0,
+      "flags": 810,
+      "labeled": 810,
+      "miss_costs": {
+        "exact_duplicate_payment": 1000.0
+      },
+      "misses": 0,
+      "other_label": 0,
+      "precision": 1.0,
+      "precision_ci": [
+        1.0,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci": [
+        1.0,
+        1.0
+      ],
+      "true_positives": 810
+    },
+    "duplicate_fuzzy": {
+      "anomaly_type": "near_duplicate_payment",
+      "cost_flag_everything_per_seed": 27855.3333,
+      "cost_flag_nothing_per_seed": 42400.0,
+      "cost_per_seed": 7066.0,
+      "f1": 0.9217,
+      "f1_ci": [
+        0.9132,
+        0.9297
+      ],
+      "false_positives": 0,
+      "flags": 1359,
+      "labeled": 1590,
+      "miss_costs": {
+        "near_duplicate_payment": 800.0,
+        "typo_duplicate_payment": 800.0
+      },
+      "misses": 231,
+      "other_label": 0,
+      "precision": 1.0,
+      "precision_ci": [
+        1.0,
+        1.0
+      ],
+      "recall": 0.8547,
+      "recall_ci": [
+        0.8403,
+        0.8686
+      ],
+      "true_positives": 1359
+    },
+    "holiday_posting": {
+      "anomaly_type": "holiday_posting",
+      "cost_flag_everything_per_seed": 107893.3333,
+      "cost_flag_nothing_per_seed": 2600.0,
+      "cost_per_seed": 740.0,
+      "f1": 0.8254,
+      "f1_ci": [
+        0.8254,
+        0.8254
+      ],
+      "false_positives": 330,
+      "flags": 1110,
+      "labeled": 780,
+      "miss_costs": {
+        "holiday_posting": 100.0
+      },
+      "misses": 0,
+      "other_label": 0,
+      "precision": 0.7027,
+      "precision_ci": [
+        0.7027,
+        0.7027
+      ],
+      "recall": 1.0,
+      "recall_ci": [
+        1.0,
+        1.0
+      ],
+      "true_positives": 780
+    },
+    "no_approver": {
+      "anomaly_type": "missing_approval",
+      "cost_flag_everything_per_seed": 107893.3333,
+      "cost_flag_nothing_per_seed": 5200.0,
+      "cost_per_seed": 1460.0,
+      "f1": 0.5253,
+      "f1_ci": [
+        0.5253,
+        0.5253
+      ],
+      "false_positives": 1410,
+      "flags": 2190,
+      "labeled": 780,
+      "miss_costs": {
+        "missing_approval": 200.0
+      },
+      "misses": 0,
+      "other_label": 0,
+      "precision": 0.3562,
+      "precision_ci": [
+        0.3562,
+        0.3562
+      ],
+      "recall": 1.0,
+      "recall_ci": [
+        1.0,
+        1.0
+      ],
+      "true_positives": 780
+    },
+    "period_mismatch": {
+      "anomaly_type": "out_of_period_entry",
+      "cost_flag_everything_per_seed": 107893.3333,
+      "cost_flag_nothing_per_seed": 7800.0,
+      "cost_per_seed": 670.0,
+      "f1": 0.8739,
+      "f1_ci": [
+        0.8643,
+        0.8834
+      ],
+      "false_positives": 225,
+      "flags": 1005,
+      "labeled": 780,
+      "miss_costs": {
+        "out_of_period_entry": 300.0
+      },
+      "misses": 0,
+      "other_label": 0,
+      "precision": 0.7761,
+      "precision_ci": [
+        0.761,
+        0.7911
+      ],
+      "recall": 1.0,
+      "recall_ci": [
+        1.0,
+        1.0
+      ],
+      "true_positives": 780
+    },
+    "rare_poster": {
+      "anomaly_type": "unusual_user",
+      "cost_flag_everything_per_seed": 107893.3333,
+      "cost_flag_nothing_per_seed": 3900.0,
+      "cost_per_seed": 858.3333,
+      "f1": 0.8761,
+      "f1_ci": [
+        0.825,
+        0.9123
+      ],
+      "false_positives": 150,
+      "flags": 875,
+      "labeled": 780,
+      "miss_costs": {
+        "unusual_user": 150.0
+      },
+      "misses": 55,
+      "other_label": 0,
+      "precision": 0.8286,
+      "precision_ci": [
+        0.8132,
+        0.8387
+      ],
+      "recall": 0.9295,
+      "recall_ci": [
+        0.8372,
+        1.0
+      ],
+      "true_positives": 725
+    },
+    "round_amount": {
+      "anomaly_type": "round_amount_entry",
+      "cost_flag_everything_per_seed": 107893.3333,
+      "cost_flag_nothing_per_seed": 2600.0,
+      "cost_per_seed": 566.6667,
+      "f1": 0.9747,
+      "f1_ci": [
+        0.9701,
+        0.9786
+      ],
+      "false_positives": 30,
+      "flags": 800,
+      "labeled": 780,
+      "miss_costs": {
+        "round_amount_entry": 100.0
+      },
+      "misses": 10,
+      "other_label": 0,
+      "precision": 0.9625,
+      "precision_ci": [
+        0.9622,
+        0.9628
+      ],
+      "recall": 0.9872,
+      "recall_ci": [
+        0.9782,
+        0.9949
+      ],
+      "true_positives": 770
+    },
+    "split_under_limit": {
+      "anomaly_type": "split_invoice",
+      "cost_flag_everything_per_seed": 34048.6667,
+      "cost_flag_nothing_per_seed": 15600.0,
+      "cost_per_seed": 1200.0,
+      "f1": 0.6032,
+      "f1_ci": [
+        0.5911,
+        0.6164
+      ],
+      "false_positives": 1026,
+      "flags": 1800,
+      "labeled": 780,
+      "miss_costs": {
+        "split_invoice": 600.0
+      },
+      "misses": 0,
+      "other_label": 0,
+      "precision": 0.4319,
+      "precision_ci": [
+        0.4196,
+        0.4455
+      ],
+      "recall": 1.0,
+      "recall_ci": [
+        1.0,
+        1.0
+      ],
+      "true_positives": 780
+    },
+    "weekend_posting": {
+      "anomaly_type": "weekend_posting",
+      "cost_flag_everything_per_seed": 107893.3333,
+      "cost_flag_nothing_per_seed": 2600.0,
+      "cost_per_seed": 840.0,
+      "f1": 0.7647,
+      "f1_ci": [
+        0.7647,
+        0.7647
+      ],
+      "false_positives": 480,
+      "flags": 1260,
+      "labeled": 780,
+      "miss_costs": {
+        "weekend_posting": 100.0
+      },
+      "misses": 0,
+      "other_label": 0,
+      "precision": 0.619,
+      "precision_ci": [
+        0.619,
+        0.619
+      ],
+      "recall": 1.0,
+      "recall_ci": [
+        1.0,
+        1.0
+      ],
+      "true_positives": 780
+    }
+  },
   "command": "ledgercheck evaluate --size large --months 12 --tune-seeds 1-10 --seeds 101-130 --rate 0.1",
   "costs": {
     "check_cost": 20.0,
@@ -451,6 +724,15 @@
     }
   },
   "settings": {
+    "client": {
+      "close_window_days": 3,
+      "rare_skip_prefixes": [
+        "SYSTEM_"
+      ],
+      "recurring_min_count": 3,
+      "round_recurring_min_months": 4,
+      "sequence_max_step": 2
+    },
     "defaults": {
       "invoice_threshold": 0.8,
       "name_threshold": 0.8,

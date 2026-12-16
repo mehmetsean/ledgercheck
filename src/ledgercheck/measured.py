@@ -125,3 +125,47 @@ def setup_lines(doc: dict[str, Any], tuned: bool = False) -> list[str]:
         f"Reproduce: {doc['command']}",
     ]
     return out
+
+
+def client_head() -> list[str]:
+    return [
+        "Rule",
+        "Research flags",
+        "Research precision",
+        "Research recall",
+        "Client flags",
+        "Client precision",
+        "Client recall",
+    ]
+
+
+def client_rows(doc: dict[str, Any]) -> list[list[str]]:
+    """One row per rule: the run defaults next to the client profile."""
+    rows = []
+    for rule, r in doc["rules"].items():
+        c = doc["client_rules"][rule]
+        rows.append(
+            [
+                rule,
+                str(r["flags"]),
+                number(r["precision"]),
+                number(r["recall"]),
+                str(c["flags"]),
+                number(c["precision"]),
+                number(c["recall"]),
+            ]
+        )
+    return rows
+
+
+def client_lines(doc: dict[str, Any]) -> list[str]:
+    c = doc["settings"]["client"]
+    prefixes = ", ".join(c["rare_skip_prefixes"])
+    return [
+        f"The client profile sets sequence_max_step {c['sequence_max_step']}, "
+        f"recurring_min_count {c['recurring_min_count']}, close_window_days "
+        f"{c['close_window_days']}, round_recurring_min_months "
+        f"{c['round_recurring_min_months']} and skips rare posters whose id starts "
+        f"with {prefixes}. These values were picked on synthetic data, so the "
+        "gain may be smaller on real books.",
+    ]

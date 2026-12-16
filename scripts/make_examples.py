@@ -5,6 +5,7 @@ python scripts/make_examples.py --check  exits 1 if any file differs
 """
 
 import argparse
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -16,9 +17,11 @@ from ledgercheck.cli import main as ledgercheck_main
 ROOT = Path(__file__).resolve().parent.parent / "examples"
 DATA = "synthbiz-seed42-12m"
 OUT = "ledgercheck-seed42-12m"
+FIXED_EPOCH = "1797379200"
 
 
 def build(folder: Path) -> None:
+    os.environ["SOURCE_DATE_EPOCH"] = FIXED_EPOCH
     code = synthbiz_main(
         [
             "generate",

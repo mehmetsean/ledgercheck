@@ -34,4 +34,4 @@ Checks: `ruff check .`, `ruff format --check .`, `mypy --strict src` and `pytest
 - Input hardening: caps on rows, bytes and field length, spreadsheet formula escaping in the CSV output, and a browser test in CI that fails on any request to another host.
 - CI on Python 3.11 to 3.14, CodeQL and Dependabot.
 
-Status: version 0.1.0. Later changes are in CHANGELOG.md under Unreleased.
+Status: version 0.2.0. Changes are in CHANGELOG.md.

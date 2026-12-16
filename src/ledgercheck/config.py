@@ -1,13 +1,13 @@
 """Load the column map and the settings from small JSON files."""
 
 import json
-from dataclasses import fields
+from dataclasses import fields, replace
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 from .io import SPECS, plain
-from .models import ColumnMap, DuplicateSettings, Settings
+from .models import PROFILES, ColumnMap, DuplicateSettings, Settings
 
 MAX_JSON_BYTES = 1_000_000
 MAX_SETTING = 10**15
@@ -55,7 +55,10 @@ def load_column_map(path: Path) -> ColumnMap:
     data = _load_json(path)
     name = plain(path.name)
     _check_keys(
-        name, "the top level", data, {"files", "columns", "date_format", "amounts"}
+        name,
+        "the top level",
+        data,
+        {"files", "columns", "date_format", "amounts", "date_order"},
     )
     tables = set(SPECS)
     files = _string_map(name, "files", data.get("files", {}), tables)
@@ -68,11 +71,20 @@ def load_column_map(path: Path) -> ColumnMap:
         allowed = {f for f, _ in SPECS[table]}
         columns[table] = _string_map(name, f"columns.{table}", mapping, allowed)
     amounts = data.get("amounts", "cents")
-    if amounts not in ("cents", "dollars"):
-        raise ValueError(f"{name}: amounts must be cents or dollars")
+    if amounts not in ("cents", "dollars", "flexible"):
+        raise ValueError(f"{name}: amounts must be cents, dollars or flexible")
+    order = data.get("date_order", "")
+    if order not in ("", "us", "day_first"):
+        raise ValueError(f"{name}: date_order must be us or day_first")
     fmt = data.get("date_format", "%Y-%m-%d")
     _check_date_format(name, fmt)
-    return ColumnMap(files=files, columns=columns, date_format=fmt, amounts=amounts)
+    return ColumnMap(
+        files=files,
+        columns=columns,
+        date_format=fmt,
+        amounts=amounts,
+        date_order=order,
+    )
 
 
 def _check_date_format(name: str, fmt: Any) -> None:
@@ -109,7 +121,7 @@ def _fill(name: str, data: dict[str, Any], cls: type, skip: set[str]) -> dict[st
     return out
 
 
-def _user_list(name: str, raw: Any) -> tuple[str, ...]:
+def _user_list(name: str, key: str, raw: Any) -> tuple[str, ...]:
     ok = isinstance(raw, list) and len(raw) <= MAX_SKIP_USERS
     if ok:
         ok = all(
@@ -117,41 +129,62 @@ def _user_list(name: str, raw: Any) -> tuple[str, ...]:
             for x in raw
         )
     if not ok:
-        raise ValueError(f"{name}: rare_skip_users must be a list of user ids")
+        raise ValueError(f"{name}: {key} must be a list of user ids")
     return tuple(raw)
 
 
-def load_settings(path: Path, data_limit: int | None = None) -> Settings:
+def _profile(name: str, data: dict[str, Any], chosen: str | None) -> str:
+    inside = data.get("profile")
+    if inside is not None and inside not in PROFILES:
+        raise ValueError(f"{name}: profile must be research or client")
+    if inside is not None and chosen is not None and inside != chosen:
+        raise ValueError(f"{name}: profile is {inside} but --profile is {chosen}")
+    return str(inside or chosen or "research")
+
+
+def load_settings(
+    path: Path, data_limit: int | None = None, profile: str | None = None
+) -> Settings:
     data = _load_json(path)
     name = plain(path.name)
-    own = {"extra_holidays", "duplicates", "rare_skip_users"}
+    base = PROFILES[_profile(name, data, profile)]
+    own = {
+        "extra_holidays",
+        "duplicates",
+        "rare_skip_users",
+        "rare_skip_prefixes",
+        "profile",
+    }
     values = _fill(name, data, Settings, own)
     if data_limit is not None and "approval_limit_cents" not in values:
         values["approval_limit_cents"] = data_limit
-    holidays: list[date] = []
-    raw = data.get("extra_holidays", [])
-    if not isinstance(raw, list):
-        raise ValueError(f"{name}: extra_holidays must be a list of dates")
-    if len(raw) > MAX_HOLIDAYS:
-        raise ValueError(f"{name}: extra_holidays has more than {MAX_HOLIDAYS} dates")
-    for item in raw:
-        try:
-            holidays.append(date.fromisoformat(item))
-        except (TypeError, ValueError):
-            raise ValueError(f"{name}: extra_holidays needs YYYY-MM-DD dates") from None
-    skip = _user_list(name, data.get("rare_skip_users", []))
+    if "extra_holidays" in data:
+        values["extra_holidays"] = _holidays(name, data["extra_holidays"])
+    for key in ("rare_skip_users", "rare_skip_prefixes"):
+        if key in data:
+            values[key] = _user_list(name, key, data[key])
     dup = data.get("duplicates", {})
     if not isinstance(dup, dict):
         raise ValueError(f"{name}: duplicates must be an object")
     dup_values = _fill(name, dup, DuplicateSettings, set())
-    settings = Settings(
-        extra_holidays=tuple(holidays),
-        duplicates=DuplicateSettings(**dup_values),
-        rare_skip_users=skip,
-        **values,
-    )
+    values["duplicates"] = replace(base.duplicates, **dup_values)
+    settings = replace(base, **values)
     _check_ranges(name, settings)
     return settings
+
+
+def _holidays(name: str, raw: Any) -> tuple[date, ...]:
+    if not isinstance(raw, list):
+        raise ValueError(f"{name}: extra_holidays must be a list of dates")
+    if len(raw) > MAX_HOLIDAYS:
+        raise ValueError(f"{name}: extra_holidays has more than {MAX_HOLIDAYS} dates")
+    found: list[date] = []
+    for item in raw:
+        try:
+            found.append(date.fromisoformat(item))
+        except (TypeError, ValueError):
+            raise ValueError(f"{name}: extra_holidays needs YYYY-MM-DD dates") from None
+    return tuple(found)
 
 
 def _check_ranges(name: str, s: Settings) -> None:

@@ -1,18 +1,57 @@
 # ledgercheck
 
-**Problem.** Duplicate payments, entries with no approver and invoices split under a limit can hide among ordinary rows in a ledger export. A reviewer needs a short list to check first and needs to know how often each rule is wrong.
+**For.** Controllers and AP leads at companies with 5 to 200 million USD revenue, and the fractional CFOs who serve them.
 
-**What was measured.** Nine rules were scored against anomalies that synthbiz plants and labels in synthetic data (size large, 12 months, planted rate 0.1, report seeds 101-130). A flag on a legitimate background row counts as a false alarm. The blocked duplicate search was timed on one synthetic dataset (seed 42, 1,387 payments).
+**Problem.** Duplicate payments and odd journal entries hide among ordinary rows in a ledger export, and nobody has time to read every row.
 
-**Result.** At the run defaults, seven of nine rules have recall 1.0000, and precision ranges from 0.3562 for no_approver to 1.0000 for duplicate_exact. With sequence_max_step 2, duplicate_fuzzy precision rises from 0.5134 to 1.0000 on this data, a value picked on the report seeds (see [How to read the numbers](#how-to-read-the-numbers)). The blocked search made 167 pair compares instead of 961,191 for an all-pairs search, with the same near duplicate recall, 0.868. Details are in [Numbers](#numbers).
+**Result.** On synthetic data with planted anomalies, seven of nine rules have recall 1.0000 at the run defaults, and precision ranges from 0.3562 for no_approver to 1.0000 for duplicate_exact. These are not rates on real books. See [What was measured](#what-was-measured).
+
+**Try it.** Run the demo in your browser at https://mehmetsean.github.io/ledgercheck/. Nothing is uploaded.
+
+**Buy.** The fixed-fee data and payables diagnostic is at https://tuzunko.com/services/#diagnostic.
+
+**Compared with.** It runs on your own computer, every rule is readable, the fee is fixed and the error rates are measured. It has no live connection to your accounting system and has been validated on synthetic data only.
 
 ledgercheck checks CSV exports of journal entries, AP invoices and AP payments for patterns worth a second look. It uses only the Python standard library and runs on your own machine. It writes a list of items to check, with a plain reason for each one. It also scores nine rules against synthbiz data, where the anomalies are labeled, so each scored rule has a measured precision and recall next to it. Every flag is an item to check, not a finding of fraud or error. The output is an analysis.
 
-Status: version 0.1.0. Changes are listed in CHANGELOG.md.
+Status: version 0.2.0. Changes are listed in CHANGELOG.md. What is read and where the output goes: DATA-HANDLING.md.
 
 A sample output is in examples/ledgercheck-seed42-12m/analysis.md. It is made from synthetic data.
 
 ![The demo after a synthetic run: summary and precision and recall per rule](docs/screenshots/demo.png)
+
+## Compared with
+
+Three other ways to deal with duplicate payments, and how ledgercheck differs. Each fact about another product is from the page linked next to it, read on 2026-12-16. Vendor pages describe their own products, and the figures they quote are their claims, not checked here.
+
+| | Recovery audit firms | Continuous AP monitoring software | The duplicate check in the accounting system |
+|---|---|---|---|
+| What it does | Reviews financial records to find overpayments and duplicate payments, then recovers them. | Checks invoices and payments as they flow through AP and your ERP. | Warns when a bill is entered again. |
+| How it is paid | Generally a percentage of the recovered funds, and some firms offer fixed-fee or hourly pricing. | Pricing is not stated on the pages read. | Included in the system. |
+| Source | [Auditec, recovery audit guide](https://auditecsolutions.com/recovery-audit/) | [Oversight](https://www.oversight.com/platform/payables-monitoring), [AppZen](https://www.appzen.com/ap-automation) | [QuickBooks Desktop community thread](https://quickbooks.intuit.com/community/other-questions-9/warn-about-duplicate-bill-numbers-from-same-vendor-not-working-375015) |
+
+What the pages say:
+
+- Recovery audit: "Generally, recovery audit firms work on a contingency basis, meaning that they only get paid a percentage of the recovered funds." The page also says some firms offer fixed-fee or hourly-rate pricing. The page is a guide published by a recovery audit firm.
+- Oversight says it "continuously analyzes 100% of monitored P2P activity" and connects invoice, PO, vendor, payment and approval data across ERP, AP, procurement and accounting systems. Its pages list vendor master manipulation and shell vendors among what it detects.
+- AppZen says its agents catch duplicates "before payment" and "read from and write back to the ERP and finance systems you use everyday".
+- APEX Analytix (firstStrike): not confirmed. The APEX pages could not be read on 2026-12-16, so nothing is claimed here about what the product does or costs.
+- Accounting system check: in the QuickBooks Desktop thread, a moderator says the warning needs the bill number, vendor name and transaction type to "match exactly", and another reply says "A00025" and "a00025" are not the same. That is the Desktop product. The check in QuickBooks Online, Xero, NetSuite and Business Central is not confirmed, because their help pages could not be read.
+
+What ledgercheck does differently:
+
+- It runs on your own computer and reads exports you choose. Nothing leaves the machine and there is no network call.
+- Every rule is readable in the code and in the Rules table, and the reason for each item is written out.
+- The diagnostic is a fixed fee, not a share of recovered money: https://tuzunko.com/services/#diagnostic.
+- Its error rates per rule are measured and shown in [What was measured](#what-was-measured), with the caveat that they come from synthetic data.
+- It also finds near duplicates, where the amount matches and the vendor name or invoice number is close but not the same.
+
+What it does not do:
+
+- No live connection to your accounting system. You export files and run it on them, so it looks at the past and does not stop a payment.
+- No vendor master monitoring.
+- It has been validated on synthetic data only so far. Rates on real books may differ.
+- It does not recover money. It lists items for you to check, and recovering a payment is a step you take with the vendor.
 
 ## Who it is for
 
@@ -54,7 +93,49 @@ ledgercheck run data --out results
 
 4. Open results/analysis.md. The items are in results/items_to_check.csv. A finished copy of this run is in examples/.
 
-The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis has a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
+5. To run on a QuickBooks Online export, put Journal.csv, Bills.csv and BillPayments.csv in one folder and use the qbo preset. The column layout is in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/qbo. Every preset also reads .xlsx files with the same names after `pip install 'ledgercheck[xlsx]'`.
+
+```
+ledgercheck run tests/fixtures/exports/qbo --from qbo --out results-qbo
+```
+
+Add `--date-order day_first` if your dates read day/month/year. This preset has no user, approver or period columns, so three rules are skipped and the analysis says which.
+
+For Xero, put AccountTransactions.csv, PayableInvoices.csv and Payments.csv in one folder and use the xero preset. A synthetic example with day/month/year dates is in tests/fixtures/exports/xero.
+
+```
+ledgercheck run tests/fixtures/exports/xero --from xero --date-order day_first --out results-xero
+```
+
+For NetSuite, save a journal search and two transaction searches as Journal.csv, Bills.csv and BillPayments.csv and use the netsuite preset. The columns are in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/netsuite.
+
+```
+ledgercheck run tests/fixtures/exports/netsuite --from netsuite --out results-netsuite
+```
+
+For Sage Intacct, export a General Ledger Detail custom report and two bill reports as Journal.csv, Bills.csv and BillPayments.csv and use the intacct preset. The columns are in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/intacct.
+
+```
+ledgercheck run tests/fixtures/exports/intacct --from intacct --out results-intacct
+```
+
+For Business Central, export the G/L Entries page and two Vendor Ledger Entries lists to CSV as Journal.csv, Bills.csv and BillPayments.csv and use the bc preset. The columns are in [docs/import-formats.md](docs/import-formats.md). A synthetic example is in tests/fixtures/exports/bc.
+
+```
+ledgercheck run tests/fixtures/exports/bc --from bc --out results-bc
+```
+
+A task-based walk through is in [docs/guide.md](docs/guide.md). Every error message and its fix is in [docs/faq.md](docs/faq.md).
+
+The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis starts with the possible duplicate payments, largest amount first, with the total at stake. Then it lists the other rules with their counts and amounts, and a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
+
+## What was measured
+
+**Problem.** Duplicate payments, entries with no approver and invoices split under a limit can hide among ordinary rows in a ledger export. A reviewer needs a short list to check first and needs to know how often each rule is wrong.
+
+**What was measured.** Nine rules were scored against anomalies that synthbiz plants and labels in synthetic data (size large, 12 months, planted rate 0.1, report seeds 101-130). A flag on a legitimate background row counts as a false alarm. The blocked duplicate search was timed on one synthetic dataset (seed 42, 1,387 payments).
+
+**Result.** At the run defaults, seven of nine rules have recall 1.0000, and precision ranges from 0.3562 for no_approver to 1.0000 for duplicate_exact. With sequence_max_step 2, duplicate_fuzzy precision rises from 0.5134 to 1.0000 on this data, a value picked on the report seeds (see [How to read the numbers](#how-to-read-the-numbers)). The blocked search made 167 pair compares instead of 961,191 for an all-pairs search, with the same near duplicate recall, 0.868. Details are in [Numbers](#numbers).
 
 ## Rules
 
@@ -72,7 +153,7 @@ The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. Th
 | entry_number_gap | A missing number in the journal entry id sequence. Not scored. |
 | benford_first_digit | A first digit table for one amount field, printed with a status line (weak_sample, not_applicable or ok). Not scored. |
 
-The approval limit, the round step, the windows and the thresholds are settings. Pass a JSON file with `--settings`. If the data folder has a synthbiz `manifest.json` with `approval_limit_cents`, `run` and `evaluate` use that value as the approval limit. A value in the settings file wins over the manifest, and without a manifest the default of 500,000 cents applies. `rare_skip_users` in the settings file is a list of user ids that rare_poster never flags, for system or batch users. It is empty by default, so the measured numbers do not change. Their entries still count toward the source type total. `close_window_days` is a number from 0 to 31. An entry posted on that day of the month or earlier, with the previous month as its period, is normal close activity and period_mismatch skips it. It is 0 by default, so the measured numbers do not change. `recurring_min_count` under `duplicates` is 0 (off) or at least 2. With 3, duplicate_fuzzy skips pairs inside a regular series of same-vendor, same-amount payments, such as a weekly fixed invoice. `sequence_max_step` under `duplicates` is 0 (off) or the largest invoice number step to skip. With 2, duplicate_fuzzy skips INV-1001 and INV-1002 style pairs. `round_recurring_min_months` is 0 (off) or at least 2. With 4, round_amount skips round entries with the same debit accounts and total in at least 4 different months, such as the monthly rent accrual. See the Limits section below. A JSON column map (`--column-map`) lets you read an export that does not use synthbiz column names.
+The approval limit, the round step, the windows and the thresholds are settings. Pass a JSON file with `--settings`. If the data folder has a synthbiz `manifest.json` with `approval_limit_cents`, `run` and `evaluate` use that value as the approval limit. A value in the settings file wins over the manifest, and without a manifest the default of 500,000 cents applies. `--profile client` (or `"profile": "client"` in the settings file) starts from the client settings: `sequence_max_step` 2, `recurring_min_count` 3, `close_window_days` 3, `round_recurring_min_months` 4, and `rare_skip_prefixes` set to `SYSTEM_`, which keeps rare_poster from flagging user ids that start with it. Any other value in your settings file replaces the profile value. The default profile is `research`, which keeps every setting at its default, so the measured numbers do not change. The numbers block shows both profiles side by side and how many items the seed 42 demo run lists under each. The values were picked on synthetic data. The browser demo uses the client profile by default and can switch back. `rare_skip_users` in the settings file is a list of user ids that rare_poster never flags, for system or batch users. It is empty by default, so the measured numbers do not change. Their entries still count toward the source type total. `close_window_days` is a number from 0 to 31. An entry posted on that day of the month or earlier, with the previous month as its period, is normal close activity and period_mismatch skips it. It is 0 by default, so the measured numbers do not change. `recurring_min_count` under `duplicates` is 0 (off) or at least 2. With 3, duplicate_fuzzy skips pairs inside a regular series of same-vendor, same-amount payments, such as a weekly fixed invoice. `sequence_max_step` under `duplicates` is 0 (off) or the largest invoice number step to skip. With 2, duplicate_fuzzy skips INV-1001 and INV-1002 style pairs. `round_recurring_min_months` is 0 (off) or at least 2. With 4, round_amount skips round entries with the same debit accounts and total in at least 4 different months, such as the monthly rent accrual. See the Limits section below. A JSON column map (`--column-map`) lets you read an export that does not use synthbiz column names. In the column map, `"amounts": "flexible"` reads dollar amounts written as `$1,234.50`, `USD 1,234.50`, `(1,234.50)` or `1,234.50-`, and `"date_order": "us"` or `"day_first"` reads dates such as `3/5/2025`. The default stays strict.
 
 ## Check the numbers
 
@@ -128,7 +209,7 @@ The first form scores one labeled folder. The second generates each seed in memo
 - "Caught by any scored rule" (shown in the evaluation report) counts a labeled unit as caught when a flag from any of the nine scored rules lands on it. entry_number_gap and benford_first_digit are not scored.
 - Label types that no rule scores are never an error. A folder score lists them with their counts.
 
-A clean ledger still has items to check. To see what the rules flag when nothing is planted (synthbiz with seed 42, size small, 12 months, rate 0 and the other defaults), run these two commands, then open /tmp/clean_ledger_out/analysis.md and read the "Items to check per rule" table.
+A clean ledger still has items to check. To see what the rules flag when nothing is planted (synthbiz with seed 42, size small, 12 months, rate 0 and the other defaults), run these two commands, then open /tmp/clean_ledger_out/analysis.md and read the "Other rules" table.
 
 ```
 synthbiz generate --anomaly-rate 0 --out /tmp/clean_ledger
@@ -172,6 +253,26 @@ rare_poster has recall 0.9295 at rare_share 0.05. Tuning kept rare_share 0.05, s
 duplicate_fuzzy at invoice_threshold 0.8 has recall 0.8547. At invoice_threshold 0.6 it has recall 1.0000.
 
 typo_duplicate_payment: 549 of 780 labeled payments are flagged by a scored rule at the run defaults, recall 0.7038 (95 percent interval 0.6744 to 0.7321).
+
+### Client profile and research defaults
+
+Same data and report seeds as the rates above. The research columns are the run defaults. The client columns use `--profile client`.
+
+The client profile sets sequence_max_step 2, recurring_min_count 3, close_window_days 3, round_recurring_min_months 4 and skips rare posters whose id starts with SYSTEM_. These values were picked on synthetic data, so the gain may be smaller on real books.
+
+| Rule | Research flags | Research precision | Research recall | Client flags | Client precision | Client recall |
+| --- | --- | --- | --- | --- | --- | --- |
+| duplicate_exact | 810 | 1.0000 | 1.0000 | 810 | 1.0000 | 1.0000 |
+| duplicate_fuzzy | 2647 | 0.5134 | 0.8547 | 1359 | 1.0000 | 0.8547 |
+| holiday_posting | 1110 | 0.7027 | 1.0000 | 1110 | 0.7027 | 1.0000 |
+| no_approver | 2190 | 0.3562 | 1.0000 | 2190 | 0.3562 | 1.0000 |
+| period_mismatch | 1440 | 0.5417 | 1.0000 | 1005 | 0.7761 | 1.0000 |
+| rare_poster | 875 | 0.8286 | 0.9295 | 875 | 0.8286 | 0.9295 |
+| round_amount | 1859 | 0.4196 | 1.0000 | 800 | 0.9625 | 0.9872 |
+| split_under_limit | 1800 | 0.4319 | 1.0000 | 1800 | 0.4319 | 1.0000 |
+| weekend_posting | 1260 | 0.6190 | 1.0000 | 1260 | 0.6190 | 1.0000 |
+
+The browser demo with its default inputs (seed 42, 12 months, size small, planted rate 0.1) lists 201 items to check under the research defaults and 117 items to check under the client profile.
 
 ### Clean ledger
 
