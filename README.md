@@ -20,6 +20,39 @@ A sample output is in examples/ledgercheck-seed42-12m/analysis.md. It is made fr
 
 ![The demo after a synthetic run: summary and precision and recall per rule](docs/screenshots/demo.png)
 
+## Compared with
+
+Three other ways to deal with duplicate payments, and how ledgercheck differs. Each fact about another product is from the page linked next to it, read on 2026-12-16. Vendor pages describe their own products, and the figures they quote are their claims, not checked here.
+
+| | Recovery audit firms | Continuous AP monitoring software | The duplicate check in the accounting system |
+|---|---|---|---|
+| What it does | Reviews financial records to find overpayments and duplicate payments, then recovers them. | Checks invoices and payments as they flow through AP and your ERP. | Warns when a bill is entered again. |
+| How it is paid | Generally a percentage of the recovered funds, and some firms offer fixed-fee or hourly pricing. | Pricing is not stated on the pages read. | Included in the system. |
+| Source | [Auditec, recovery audit guide](https://auditecsolutions.com/recovery-audit/) | [Oversight](https://www.oversight.com/platform/payables-monitoring), [AppZen](https://www.appzen.com/ap-automation) | [QuickBooks Desktop community thread](https://quickbooks.intuit.com/community/other-questions-9/warn-about-duplicate-bill-numbers-from-same-vendor-not-working-375015) |
+
+What the pages say:
+
+- Recovery audit: "Generally, recovery audit firms work on a contingency basis, meaning that they only get paid a percentage of the recovered funds." The page also says some firms offer fixed-fee or hourly-rate pricing. The page is a guide published by a recovery audit firm.
+- Oversight says it "continuously analyzes 100% of monitored P2P activity" and connects invoice, PO, vendor, payment and approval data across ERP, AP, procurement and accounting systems. Its pages list vendor master manipulation and shell vendors among what it detects.
+- AppZen says its agents catch duplicates "before payment" and "read from and write back to the ERP and finance systems you use everyday".
+- APEX Analytix (firstStrike): not confirmed. The APEX pages could not be read on 2026-12-16, so nothing is claimed here about what the product does or costs.
+- Accounting system check: in the QuickBooks Desktop thread, a moderator says the warning needs the bill number, vendor name and transaction type to "match exactly", and another reply says "A00025" and "a00025" are not the same. That is the Desktop product. The check in QuickBooks Online, Xero, NetSuite and Business Central is not confirmed, because their help pages could not be read.
+
+What ledgercheck does differently:
+
+- It runs on your own computer and reads exports you choose. Nothing leaves the machine and there is no network call.
+- Every rule is readable in the code and in the Rules table, and the reason for each item is written out.
+- The diagnostic is a fixed fee, not a share of recovered money: https://tuzunko.com/services/#diagnostic.
+- Its error rates per rule are measured and shown in [What was measured](#what-was-measured), with the caveat that they come from synthetic data.
+- It also finds near duplicates, where the amount matches and the vendor name or invoice number is close but not the same.
+
+What it does not do:
+
+- No live connection to your accounting system. You export files and run it on them, so it looks at the past and does not stop a payment.
+- No vendor master monitoring.
+- It has been validated on synthetic data only so far. Rates on real books may differ.
+- It does not recover money. It lists items for you to check, and recovering a payment is a step you take with the vendor.
+
 ## Who it is for
 
 - People who review journal entries and AP payments at small and mid-size companies and want a first pass before a close or before outside accountants start.
@@ -91,6 +124,8 @@ For Business Central, export the G/L Entries page and two Vendor Ledger Entries 
 ```
 ledgercheck run tests/fixtures/exports/bc --from bc --out results-bc
 ```
+
+A task-based walk through is in [docs/guide.md](docs/guide.md). Every error message and its fix is in [docs/faq.md](docs/faq.md).
 
 The run writes items_to_check.csv, analysis.md, analysis.html and README.txt. The analysis starts with the possible duplicate payments, largest amount first, with the total at stake. Then it lists the other rules with their counts and amounts, and a table of precision and recall per rule, read from src/ledgercheck/measured.json. Those rates are measured on synthetic data (synthbiz) and do not predict results on real books.
 
